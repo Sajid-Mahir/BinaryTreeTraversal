@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore binary tree construction and traversal step by step with runnable Java examples.">
+  <title>Treework | Binary Tree Simulator</title>
+  <style>
+
+:root {
+  color-scheme: light;
+  font-family: "DM Sans", sans-serif;
+  color: #222039;
+  background: #f7f7fc;
+  --ink: #222039;
+  --muted: #646477;
+  --border: #e4e3ee;
+  --accent: #5944c7;
+  --tint: #eeebff;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .43; }
+button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 2px solid #7962ed; outline-offset: 3px; }
+[hidden] { display: none !important; }
+svg { display: block; }
+.bar { background: #fff; border-bottom: 1px solid var(--border); }
+.bar-inner, main { width: min(1280px, calc(100% - 80px)); margin-inline: auto; }
+.bar-inner { min-height: 69px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 11px; font: 700 22px "Instrument Sans", sans-serif; letter-spacing: -.7px; }
+.brand-icon { padding: 7px; border-radius: 9px; background: #5c48cf; color: white; }
+.brand-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 13px; min-height: 36px; background: #fff; border: 1px solid var(--border); border-radius: 8px; color: var(--ink); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.button:hover:not(:disabled) { background: #f5f3ff; border-color: #ccc3ef; }
+.help-icon { width: 14px; height: 14px; border: 1px solid currentColor; line-height: 12px; border-radius: 50%; font-size: 10px; }
+main { padding-block: 39px 36px; }
+.intro { margin-bottom: 27px; }
+h1, h2, p, pre { margin: 0; }
+h1 { font: 700 clamp(32px, 4vw, 48px)/1.12 "Instrument Sans", sans-serif; letter-spacing: -.045em; }
+.intro p { color: var(--muted); margin-top: 9px; font-size: 16px; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1.64fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.simulation { display: grid; gap: 16px; min-width: 0; }
+.panel { border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: 0 2px 4px #26204405; min-width: 0; }
+h2 { font: 700 17px/1.3 "Instrument Sans", sans-serif; letter-spacing: -.25px; }
+.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.settings { padding: 17px 19px; }
+.text-button { background: none; border: 0; color: var(--accent); font-size: 13px; font-weight: 700; padding: 0; }
+.text-button:hover { text-decoration: underline; }
+#tree-form { display: flex; gap: 9px; margin-top: 12px; }
+#tree-input { min-width: 0; flex: 1; border: 1px solid var(--border); border-radius: 8px; background: #fafafe; padding: 10px 12px; color: var(--ink); font: 500 13px var(--mono); }
+.build { background: var(--tint); border-color: #dfd7ff; color: #4834a8; }
+.hint, .error { margin-top: 9px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.hint code, dialog code { font: 500 11px var(--mono); color: #5543af; background: var(--tint); border-radius: 4px; padding: 2px 4px; }
+.error { color: #ac294d; }
+.visual { overflow: hidden; }
+.visual-header { padding: 16px 19px 13px; }
+.node-count { font: 500 11px var(--mono); color: var(--muted); background: #f3f2f8; border-radius: 20px; padding: 5px 9px; white-space: nowrap; }
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 13px; padding: 4px; border-radius: 9px; background: #f3f2f8; }
+.tabs button { border: 1px solid transparent; padding: 7px 3px; min-height: 33px; border-radius: 6px; background: transparent; color: #5f5c72; font-size: 13px; font-weight: 700; }
+.tabs button:hover { color: var(--accent); }
+.tabs button[aria-pressed="true"] { background: #fff; color: var(--accent); border-color: #e4defb; box-shadow: 0 1px 2px #2820440c; }
+.array-view { padding: 0 19px 12px; }
+.array-view h3 { margin: 0; font-size: 13px; }
+#array-index { color: var(--accent); font: 500 11px var(--mono); }
+.array-cells { display: flex; gap: 5px; overflow-x: auto; margin-top: 6px; padding: 1px 0 3px; }
+.array-cell { display: grid; flex: 0 0 auto; min-width: 40px; text-align: center; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font: 500 11px var(--mono); }
+.array-cell small { padding: 3px 6px; background: #f3f2f8; color: var(--muted); }
+.array-cell strong { padding: 5px 7px; }
+.array-cell.reserved { color: var(--muted); background: #fafafe; }
+.array-cell.active { border-color: var(--accent); background: var(--tint); color: var(--accent); }
+.array-cell.active small { background: var(--accent); color: white; }
+.canvas { position: relative; background-color: #faf9fe; background-image: radial-gradient(#dfd9f3 1px, transparent 1px); background-size: 17px 17px; border-block: 1px solid var(--border); height: 286px; overflow: auto; text-align: center; }
+.canvas svg { min-width: 100%; }
+.canvas p { position: absolute; top: 120px; inset-inline: 10px; color: var(--muted); pointer-events: none; }
+.edge { stroke: #c2b9df; stroke-width: 2; }
+.tree-node circle { fill: #fff; stroke: #b9a9ef; stroke-width: 1.7; }
+.tree-node text { fill: #423180; font: 600 14px var(--mono); text-anchor: middle; dominant-baseline: central; }
+.tree-node.visited circle { fill: #e9e2ff; stroke: #8c76dd; }
+.tree-node.current circle { fill: #6249d2; stroke: #6249d2; }
+.tree-node.current text { fill: white; }
+.tree-node .halo { fill: #e3d9ff; stroke: none; }
+.tree-node.target circle:not(.halo) { stroke: #6249d2; stroke-width: 2.5; stroke-dasharray: 4 3; }
+.controls { display: flex; align-items: center; gap: 7px; padding: 13px 19px; }
+.controls svg, .code-copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon-button { width: 36px; padding: 0; }
+.button.primary { min-width: 88px; border-color: var(--accent); background: var(--accent); color: #fff; }
+.button.primary:hover:not(:disabled) { background: #4b36b8; }
+#progress { margin-left: auto; white-space: nowrap; font: 500 11px var(--mono); color: var(--muted); }
+.timeline { display: flex; align-items: center; gap: 10px; padding: 0 19px 12px; color: var(--muted); font-size: 12px; }
+.timeline input { flex: 1; min-width: 0; margin: 0; accent-color: var(--accent); }
+.timeline select { padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; color: var(--ink); background: white; }
+.trace { padding: 12px 19px; border-top: 1px solid var(--border); background: #faf9fe; }
+.statement { display: flex; align-items: baseline; gap: 9px; color: var(--ink); font-size: 13px; line-height: 1.45; }
+#line-number { flex: none; color: var(--accent); font: 600 11px var(--mono); }
+#current-code { display: none; margin-top: 7px; padding: 7px 9px; overflow: auto; border-radius: 5px; background: #28243e; color: #f7f3ff; font: 400 11px var(--mono); }
+.pending { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 9px; margin-top: 7px; color: var(--muted); font-size: 11px; }
+.pending code { color: #4a369e; font: 500 11px var(--mono); }
+.output { padding: 16px 19px 17px; }
+.order { color: var(--accent); font: 500 11px var(--mono); text-align: right; }
+.values { min-height: 34px; margin-top: 11px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.values p { color: var(--muted); font-size: 13px; }
+#build-result { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+.chip { line-height: 28px; min-width: 30px; padding-inline: 7px; text-align: center; border-radius: 6px; background: #f0ebff; color: #4a369e; font: 600 12px/28px var(--mono); }
+.chip.current { background: var(--accent); color: white; }
+.separator { color: #8378ac; font-size: 12px; }
+.java { display: flex; flex-direction: column; overflow: hidden; background: #201d33; border-color: #201d33; color: #f7f3ff; }
+.java-header { background: #28243e; }
+.java-header > div:first-child { padding: 18px 18px 14px; }
+.java-header p { color: #c2bbd8; font-size: 13px; margin-top: 5px; min-height: 19px; }
+.code-toolbar, .java-footer { display: flex; align-items: center; gap: 12px; padding: 11px 15px; border-top: 1px solid #ffffff16; font: 500 12px var(--mono); color: #cbc5dc; }
+.code-toolbar { justify-content: space-between; border-bottom: 1px solid #ffffff16; padding-block: 8px; }
+.file-mark { color: #c4adff; margin-right: 5px; }
+.code-copy { display: inline-flex; align-items: center; gap: 6px; background: #383250; border: 1px solid #4a4261; color: #f2eeff; border-radius: 6px; padding: 6px 9px; font: 600 11px "DM Sans", sans-serif; }
+.code-copy:hover { background: #514769; }
+.code-copy svg { width: 13px; height: 13px; }
+#code { flex: 1; overflow: auto; padding: 15px 0; font: 400 12px/1.95 var(--mono); }
+.code-line { display: flex; width: max-content; min-width: 100%; border-left: 2px solid transparent; padding-right: 14px; }
+.code-line.active { background: #3c315d; border-color: #b69afb; }
+.line-number { flex: 0 0 38px; text-align: right; padding-right: 12px; color: #aaa0c3; user-select: none; }
+.syntax-keyword { color: #e7aff8; }
+.syntax-type { color: #8cdbd6; }
+.syntax-method { color: #d3bfff; }
+.java-footer { background: #28243e; flex-wrap: wrap; min-height: 51px; }
+.java-footer strong { color: #e6dbff; font-weight: 600; }
+.java-footer .text-button { color: #d7c5ff; margin-left: auto; }
+dialog { max-width: min(510px, calc(100% - 32px)); color: var(--ink); border: 1px solid var(--border); border-radius: 14px; padding: 24px; box-shadow: 0 18px 60px #201d3340; }
+dialog::backdrop { background: #21193970; }
+dialog ol { margin-bottom: 0; padding-left: 20px; line-height: 1.5; }
+dialog li + li { margin-top: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 900px) {
+  .bar-inner, main { width: calc(100% - 40px); }
+}
+@media (max-width: 760px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  #current-code { display: block; }
+}
+@media (max-width: 450px) {
+  .bar-inner, main { width: calc(100% - 24px); }
+  main { padding-top: 28px; }
+  .settings, .visual-header, .array-view, .controls, .timeline, .trace, .output { padding-inline: 12px; }
+  .tabs button { font-size: 11px; }
+  .order { font-size: 10px; }
+}
+
+</style>
+
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-inner">
+      <div class="brand"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4m0 0H6v4m6-4h6v4"/><circle cx="12" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/></svg></span>Treework</div>
+      <button type="button" class="button" id="help-button"><span class="help-icon" aria-hidden="true">?</span> How to use</button>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Binary Tree Simulator</h1>
+      <p>Build or traverse a tree one Java statement at a time.</p>
+    </div>
+    <div class="workspace">
+      <div class="simulation">
+        <section class="panel settings" aria-labelledby="input-title">
+          <div class="section-heading"><h2 id="input-title">Tree input</h2><button class="text-button" id="example" type="button">Load example</button></div>
+          <form id="tree-form">
+            <input id="tree-input" value="8, 4, 12, 2, 6, 10, 14" spellcheck="false" autocomplete="off" aria-label="Tree nodes in level order" aria-describedby="input-hint">
+            <button class="button build" id="submit-tree" type="submit">Apply tree</button>
+          </form>
+          <p class="hint" id="input-hint"><span id="input-format">Enter comma-separated values in level order. Use</span> <code>null</code><span id="input-ending"> for a missing node.</span></p>
+          <p class="error" id="input-error" role="alert" hidden></p>
+        </section>
+        <section class="panel visual" aria-labelledby="visual-title">
+          <div class="visual-header">
+            <div class="section-heading"><h2 id="visual-title">Tree visualization</h2><span class="node-count" id="node-count"></span></div>
+            <div class="tabs" role="group" aria-label="Simulation mode">
+              <button type="button" data-mode="inorder" aria-pressed="true">Inorder</button>
+              <button type="button" data-mode="preorder" aria-pressed="false">Preorder</button>
+              <button type="button" data-mode="postorder" aria-pressed="false">Postorder</button>
+              <button type="button" data-mode="levelOrder" aria-pressed="false">Level order</button>
+              <button type="button" data-mode="build" aria-pressed="false">Build tree</button>
+            </div>
+          </div>
+          <div class="array-view" id="array-view" hidden>
+            <div class="section-heading"><h3>Input array</h3><span id="array-index"></span></div>
+            <div class="array-cells" id="array-cells" tabindex="0" role="region" aria-label="Scrollable Java array"></div>
+          </div>
+          <div class="canvas" tabindex="0" role="region" aria-label="Scrollable tree diagram">
+            <svg id="tree" role="img" aria-label="Binary tree"></svg>
+            <p id="empty-tree" hidden>This tree is empty.</p>
+          </div>
+          <div class="controls">
+            <button type="button" class="button icon-button" id="reset" title="Reset simulation" aria-label="Reset simulation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 6v6h6"/></svg></button>
+            <button type="button" class="button icon-button" id="prev" title="Previous step" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+            <button type="button" class="button primary" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="m8 5 12 7-12 7z"/></svg><span>Play</span></button>
+            <button type="button" class="button icon-button" id="next" title="Next step" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+            <span id="progress"></span>
+          </div>
+          <div class="timeline">
+            <label for="timeline" class="sr-only">Execution step</label>
+            <input type="range" id="timeline" min="1" max="1" value="1">
+            <label for="speed">Speed</label>
+            <select id="speed">
+              <option value="2000">0.5×</option>
+              <option value="1000" selected>1×</option>
+              <option value="500">2×</option>
+            </select>
+          </div>
+          <div class="trace">
+            <div class="statement" role="status"><span id="line-number"></span><p id="explanation"></p></div>
+            <pre id="current-code" aria-label="Current Java statement"></pre>
+            <div class="pending"><span id="pending-label"></span><code id="pending"></code></div>
+          </div>
+        </section>
+        <section class="panel output" aria-labelledby="output-title">
+          <div class="section-heading"><h2 id="output-title">Traversal output</h2><span class="order" id="order"></span></div>
+          <div class="values" id="values" aria-live="polite"></div>
+          <div id="build-result" hidden><p id="build-summary"></p><button class="button build" id="traverse-built" type="button" hidden>Traverse this tree</button></div>
+        </section>
+      </div>
+      <aside class="java panel" aria-labelledby="java-title">
+        <div class="java-header">
+          <div><h2 id="java-title">Java implementation</h2><p id="algorithm-description"></p></div>
+          <div class="code-toolbar"><span><span class="file-mark" aria-hidden="true">⌘</span> Main.java</span><button type="button" id="copy" class="code-copy" title="Copy runnable Java program"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copy</span></button></div>
+        </div>
+        <pre id="code" tabindex="0" aria-label="Java method"></pre>
+        <div class="java-footer"><span>Time <strong>O(n)</strong></span><span>Space <strong id="space"></strong></span><button type="button" class="text-button" id="download">Download .java <span aria-hidden="true">↓</span></button></div>
+      </aside>
+    </div>
+  </main>
+  <dialog id="help">
+    <form method="dialog">
+      <div class="section-heading"><h2>How to use Treework</h2><button class="button" aria-label="Close help">Close</button></div>
+      <ol>
+        <li>For traversal, enter integer node values from top to bottom and left to right. Use <code>null</code> for a missing child, then select <strong>Apply tree</strong>.</li>
+        <li>Choose the <strong>Build tree</strong> mode to simulate construction from a fixed-position array. Enter values from index 1 and keep every missing position as <code>null</code>. Nodes appear on allocation and connect when the child call returns.</li>
+        <li>Choose a traversal to start at the root. Press <strong>Play</strong>, step with the arrow buttons, or drag the timeline to any statement.</li>
+        <li>The solid purple node is the one the highlighted line is processing. A dashed outline marks the child that line is checking, calling, or adding to the queue. Printed values stay shaded and appear in the output as each print line runs.</li>
+        <li>Use <strong>Copy</strong> or <strong>Download .java</strong> to get a complete Java program for the selected simulation.</li>
+      </ol>
+    </form>
+  </dialog>
+<script>
+"use strict";
+
+const example = "8, 4, 12, 2, 6, 10, 14";
+const buildExample = "8, 4, 12, null, 6, 10, 14";
+const modes = {
+  inorder: {
+    order: "Left → Root → Right",
+    description: "Print the root between its left and right subtrees.",
+    space: "O(h)",
+    steps: ["left", "visit", "right"],
+  },
+  preorder: {
+    order: "Root → Left → Right",
+    description: "Print the root before its left and right subtrees.",
+    space: "O(h)",
+    steps: ["visit", "left", "right"],
+  },
+  postorder: {
+    order: "Left → Right → Root",
+    description: "Print both subtrees before their root.",
+    space: "O(h)",
+    steps: ["left", "right", "visit"],
+  },
+  levelOrder: {
+    order: "Top → Bottom · Left → Right",
+    description: "Print each level from left to right using a queue.",
+    space: "O(w)",
+  },
+  build: {
+    order: "Root at index 1 · Children at 2i and 2i + 1",
+    description: "Create each node, then recursively build and attach its left and right subtrees.",
+    space: "O(h)",
+  },
+};
+
+function parseValues(input) {
+  const source = input.trim();
+  if (!source) throw new Error("Enter at least one value, or use null for an empty tree.");
+  const tokens = source.split(",").map(token => token.trim());
+  if (tokens.length > 63) throw new Error("Enter up to 63 values, including null placeholders.");
+
+  return tokens.map((token, index) => {
+    if (token.toLowerCase() === "null") return null;
+    const value = Number(token);
+    if (!/^[+-]?\d+$/.test(token) || value < -2147483648 || value > 2147483647) {
+      throw new Error("Use Java int values or null. Check entry " + (index + 1) + ".");
+    }
+    return value;
+  });
+}
+
+function parseTree(input) {
+  const nodes = parseValues(input).map((value, id) => value === null ? null : { id, value, left: null, right: null });
+  const root = nodes[0];
+  const queue = root ? [root] : [];
+  let index = 1;
+  for (let front = 0; front < queue.length && index < nodes.length; front++) {
+    const node = queue[front];
+    node.left = nodes[index++] ?? null;
+    node.right = nodes[index++] ?? null;
+    if (node.left) queue.push(node.left);
+    if (node.right) queue.push(node.right);
+  }
+  if (nodes.slice(index).some(Boolean)) throw new Error("A node has no parent. Check the null placeholders.");
+  return { root, nodes: queue };
+}
+
+function javaMethod(mode) {
+  if (mode === "build") {
+    return [
+      [null, "public static BTNode createBinaryTree(Integer[] arr, int index) {"],
+      ["guard", "    if (index >= arr.length || arr[index] == null) {"],
+      ["emptyReturn", "        return null;"],
+      [null, "    }"],
+      ["allocate", "    BTNode node = new BTNode(arr[index]);"],
+      ["left", "    node.left = createBinaryTree(arr, 2 * index);"],
+      ["right", "    node.right = createBinaryTree(arr, 2 * index + 1);"],
+      ["return", "    return node;"],
+      [null, "}"],
+    ];
+  }
+  if (mode === "levelOrder") {
+    return [
+      [null, "static void levelOrder(Node root) {"],
+      ["guard", "    if (root == null) {"],
+      ["emptyReturn", "        return;"],
+      [null, "    }"],
+      ["init", "    Queue<Node> queue = new ArrayDeque<>();"],
+      ["enqueueRoot", "    queue.add(root);"],
+      [null, ""],
+      ["loop", "    while (!queue.isEmpty()) {"],
+      ["dequeue", "        Node node = queue.remove();"],
+      ["visit", '        System.out.print(node.value + " ");'],
+      ["checkLeft", "        if (node.left != null) {"],
+      ["enqueueLeft", "            queue.add(node.left);"],
+      [null, "        }"],
+      ["checkRight", "        if (node.right != null) {"],
+      ["enqueueRight", "            queue.add(node.right);"],
+      [null, "        }"],
+      [null, "    }"],
+      [null, "}"],
+    ];
+  }
+  const statements = {
+    left: mode + "(node.left);",
+    visit: 'System.out.print(node.value + " ");',
+    right: mode + "(node.right);",
+  };
+  return [
+    [null, "static void " + mode + "(Node node) {"],
+    ["guard", "    if (node == null) {"],
+    ["emptyReturn", "        return;"],
+    [null, "    }"],
+    [null, ""],
+    ...modes[mode].steps.map(step => [step, "    " + statements[step]]),
+    ["return", "    return;"],
+    [null, "}"],
+  ];
+}
+
+function traceTraversal(root, mode) {
+  const frames = [];
+  const printed = [];
+  const pending = [];
+  function record(line, current, explanation, target = null) {
+    if (line === "visit") printed.push(current);
+    frames.push({ line, current, target, explanation, printedCount: printed.length, pending: [...pending] });
+  }
+
+  if (mode === "levelOrder") {
+    record("guard", root, root ? "Start at root " + root.value + ". The root exists." : "The root is null.");
+    if (!root) {
+      record("emptyReturn", null, "Return without printing a value.");
+      return { frames, printed };
+    }
+    record("init", root, "Create an empty queue.");
+    pending.push(root);
+    record("enqueueRoot", root, "Add root " + root.value + " to the queue.");
+    while (pending.length) {
+      record("loop", pending[0], "The queue has a node ready to process.");
+      const node = pending.shift();
+      record("dequeue", node, "Remove " + node.value + " from the front of the queue.");
+      record("visit", node, "Print " + node.value + ".");
+      for (const [side, check, enqueue] of [["left", "checkLeft", "enqueueLeft"], ["right", "checkRight", "enqueueRight"]]) {
+        const child = node[side];
+        record(check, node, child ? node.value + " has a " + side + " child (" + child.value + ")."
+          : node.value + " has no " + side + " child.", child);
+        if (child) {
+          pending.push(child);
+          record(enqueue, node, "Add " + child.value + " to the back of the queue.", child);
+        }
+      }
+    }
+    record("loop", null, "The queue is empty. Leave the loop.");
+    return { frames, printed };
+  }
+
+  function walk(node, parent = null, side = null) {
+    pending.push(node);
+    if (!node) {
+      const missing = parent ? "The " + side + " child of " + parent.value + " is null." : "The root is null.";
+      record("guard", parent, missing);
+      pending.pop();
+      record("emptyReturn", parent, parent ? "Return to " + parent.value + " without printing." : "Return without printing a value.");
+      return;
+    }
+    record("guard", node, parent ? "Enter the call for node " + node.value + ". The node exists."
+      : "Start at root " + node.value + ". The root exists.");
+    for (const step of modes[mode].steps) {
+      if (step === "visit") {
+        record("visit", node, "Print " + node.value + ".");
+      } else {
+        const child = node[step];
+        record(step, node, "Call " + mode + " on the " + step + " child of " + node.value
+          + (child ? " (" + child.value + ")." : " (null)."), child);
+        walk(child, node, step);
+      }
+    }
+    pending.pop();
+    record("return", node, parent ? "Finish node " + node.value + " and return to " + parent.value + "."
+      : "Return from the root call.");
+  }
+  walk(root);
+  return { frames, printed };
+}
+
+function traceConstruction(array) {
+  const frames = [];
+  const nodes = [];
+  const linked = new Set();
+  const pending = [];
+  function record(line, current, explanation) {
+    frames.push({
+      line, current, index: pending.at(-1), explanation, pending: [...pending],
+      createdCount: nodes.length, linked: new Set(linked),
+    });
+  }
+  function create(index) {
+    pending.push(index);
+    const value = array[index];
+    const outside = index >= array.length;
+    record("guard", null, outside ? "Index " + index + " is outside the array."
+      : "arr[" + index + "] is " + value + ".");
+    if (value == null) {
+      record("emptyReturn", null, "Return null to the caller.");
+      pending.pop();
+      return null;
+    }
+
+    const node = { id: index, value, left: null, right: null };
+    nodes.push(node);
+    record("allocate", node, "Create node " + value + " from arr[" + index + "].");
+    for (const [side, childIndex] of [["left", 2 * index], ["right", 2 * index + 1]]) {
+      const formula = side === "left" ? "2 × " + index : "2 × " + index + " + 1";
+      record(side, node, "Call for the " + side + " child at index " + formula + " = " + childIndex + ".");
+      const child = create(childIndex);
+      node[side] = child;
+      if (child) linked.add(child.id);
+      record(side, node, child ? "Attach the returned node " + child.value + " as the " + side + " child of " + value + "."
+        : "Assign null to the " + side + " child of " + value + ".");
+    }
+    record("return", node, "Return node " + value + (index === 1 ? " as the root of the tree." : " to its parent call."));
+    pending.pop();
+    return node;
+  }
+  const root = create(1);
+  return { frames, tree: { root, nodes, array } };
+}
+
+function compactInput(root) {
+  const queue = [root];
+  for (let index = 0; index < queue.length; index++) {
+    const node = queue[index];
+    if (node) queue.push(node.left, node.right);
+  }
+  while (queue.length > 1 && queue.at(-1) === null) queue.pop();
+  return queue.map(node => node?.value ?? "null").join(", ");
+}
+
+function constructionProgram(array) {
+  return [
+    "public class Main {",
+    "    static class BTNode {",
+    "        final int value;",
+    "        BTNode left, right;",
+    "        BTNode(int value) { this.value = value; }",
+    "    }",
+    "",
+    ...javaMethod("build").map(([, line]) => "    " + line),
+    "",
+    "    static void printTree(BTNode node) {",
+    "        if (node == null) {",
+    '            System.out.print("null");',
+    "            return;",
+    "        }",
+    '        System.out.print(node.value + "(");',
+    "        printTree(node.left);",
+    '        System.out.print(", ");',
+    "        printTree(node.right);",
+    '        System.out.print(")");',
+    "    }",
+    "",
+    "    public static void main(String[] args) {",
+    "        Integer[] arr = {" + array.map(value => value ?? "null").join(", ") + "};",
+    "        BTNode root = createBinaryTree(arr, 1);",
+    "        printTree(root);",
+    "        System.out.println();",
+    "    }",
+    "}",
+    "",
+  ].join("\n");
+}
+
+function javaProgram(tree, mode) {
+  if (mode === "build") return constructionProgram(tree.array);
+  const imports = mode === "levelOrder" ? ["import java.util.ArrayDeque;", "import java.util.Queue;", ""] : [];
+  const bindings = tree.nodes.map(node => "        Node n" + node.id + " = new Node(" + node.value + ");");
+  const edges = tree.nodes.flatMap(node => ["left", "right"]
+    .filter(side => node[side])
+    .map(side => "        n" + node.id + "." + side + " = n" + node[side].id + ";"));
+  const root = tree.root ? "n" + tree.root.id : "null";
+  return [
+    ...imports,
+    "public class Main {",
+    "    static class Node {",
+    "        final int value;",
+    "        Node left, right;",
+    "",
+    "        Node(int value) {",
+    "            this.value = value;",
+    "        }",
+    "    }",
+    "",
+    ...javaMethod(mode).map(([, line]) => line ? "    " + line : ""),
+    "",
+    "    public static void main(String[] args) {",
+    ...bindings,
+    ...edges,
+    "        " + mode + "(" + root + ");",
+    "        System.out.println();",
+    "    }",
+    "}",
+    "",
+  ].join("\n");
+}
+
+const $ = id => document.getElementById(id);
+const state = {
+  tree: parseTree(example), mode: "inorder", frames: [], printed: [], step: 0, timer: null,
+  traversalInput: example, buildInput: buildExample,
+};
+const nodeElements = new Map();
+const edges = new Map();
+const arrayElements = [];
+const codeLines = new Map();
+const svgNS = "http://www.w3.org/2000/svg";
+
+function svgElement(name, attributes, label) {
+  const element = document.createElementNS(svgNS, name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  if (label !== undefined) element.textContent = label;
+  return element;
+}
+
+function drawTree() {
+  const svg = $("tree");
+  const { root, nodes } = state.tree;
+  svg.replaceChildren();
+  nodeElements.clear();
+  edges.clear();
+  svg.toggleAttribute("hidden", !root);
+  $("empty-tree").hidden = Boolean(root);
+  $("empty-tree").textContent = "This tree is empty.";
+  $("node-count").textContent = nodes.length + (nodes.length === 1 ? " node" : " nodes");
+  if (!root) return;
+
+  const wideLabels = nodes.some(node => String(node.value).length > 4);
+  const radius = wideLabels ? 35 : 22;
+  const spacing = wideLabels ? 82 : 60;
+  const positions = new Map();
+  let column = 0;
+  let deepest = 0;
+  function place(node, depth) {
+    if (!node) return;
+    place(node.left, depth + 1);
+    positions.set(node.id, { x: 44 + spacing * column++, y: 47 + (wideLabels ? 90 : 82) * depth });
+    deepest = Math.max(deepest, depth);
+    place(node.right, depth + 1);
+  }
+  place(root, 0);
+  const width = 88 + spacing * (column - 1);
+  const height = Math.max(284, positions.get(root.id).y + (wideLabels ? 90 : 82) * deepest + 48);
+  svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+  svg.setAttribute("width", width);
+  svg.setAttribute("height", height);
+  svg.setAttribute("aria-label", "Binary tree rooted at " + root.value + " with " + nodes.length + " nodes");
+  for (const node of nodes) {
+    const parent = positions.get(node.id);
+    for (const child of [node.left, node.right].filter(Boolean)) {
+      const next = positions.get(child.id);
+      const edge = svgElement("line", { x1: parent.x, y1: parent.y, x2: next.x, y2: next.y, class: "edge" });
+      edges.set(child.id, edge);
+      svg.append(edge);
+    }
+  }
+  for (const node of nodes) {
+    const point = positions.get(node.id);
+    const group = svgElement("g", { class: "tree-node", transform: "translate(" + point.x + " " + point.y + ")" });
+    const label = String(node.value);
+    group.append(
+      svgElement("title", {}, label),
+      svgElement("circle", { r: radius + 5, class: "halo", hidden: "" }),
+      svgElement("circle", { r: radius }),
+      svgElement("text", { style: label.length > 7 ? "font-size:10px" : "" }, label)
+    );
+    svg.append(group);
+    nodeElements.set(node.id, group);
+  }
+}
+
+function drawArray() {
+  const building = state.mode === "build";
+  $("array-view").hidden = !building;
+  $("values").hidden = building;
+  $("output-title").textContent = building ? "Construction progress" : "Traversal output";
+  $("tree-input").setAttribute("aria-label", building ? "Array values starting at index 1" : "Tree nodes in level order");
+  $("input-format").textContent = building
+    ? "Enter values starting at index 1. The simulator reserves index 0. Keep every missing position as"
+    : "Enter comma-separated values in level order. Use";
+  $("input-ending").textContent = building ? "." : " for a missing node.";
+  $("submit-tree").textContent = building ? "Load array" : "Apply tree";
+  if (!building) return;
+
+  const array = $("array-cells");
+  array.replaceChildren();
+  arrayElements.length = 0;
+  state.tree.array.forEach((value, index) => {
+    const cell = document.createElement("span");
+    const label = document.createElement("small");
+    const content = document.createElement("strong");
+    label.textContent = index;
+    content.textContent = value ?? "null";
+    cell.className = "array-cell";
+    if (index === 0) cell.classList.add("reserved");
+    cell.append(label, content);
+    array.append(cell);
+    arrayElements.push(cell);
+  });
+  array.scrollLeft = 0;
+}
+
+function drawCode() {
+  $("algorithm-description").textContent = modes[state.mode].description;
+  $("space").textContent = modes[state.mode].space;
+  $("space").title = state.mode === "levelOrder" ? "w is the maximum width of the tree" : "h is the height of the tree";
+  $("order").textContent = modes[state.mode].order;
+  $("code").replaceChildren();
+  codeLines.clear();
+  javaMethod(state.mode).forEach(([id, line], index) => {
+    const row = document.createElement("span");
+    const number = document.createElement("span");
+    const content = document.createElement("span");
+    row.className = "code-line";
+    number.className = "line-number";
+    number.setAttribute("aria-hidden", "true");
+    number.textContent = index + 1;
+    for (const token of line.split(/\b(public|static|void|int|if|return|null|while|new|Node|BTNode|Integer|Queue|ArrayDeque|inorder|preorder|postorder|levelOrder|createBinaryTree|print)\b/)) {
+      const kind = /^(public|static|void|int|if|return|null|while|new)$/.test(token) ? "keyword"
+        : /^(Node|BTNode|Integer|Queue|ArrayDeque)$/.test(token) ? "type"
+        : /^(inorder|preorder|postorder|levelOrder|createBinaryTree|print)$/.test(token) ? "method" : "";
+      const span = document.createElement("span");
+      span.className = kind ? "syntax-" + kind : "";
+      span.textContent = token;
+      content.append(span);
+    }
+    if (id) codeLines.set(id, { row, number: index + 1, text: line.trim() });
+    row.append(number, content);
+    $("code").append(row);
+  });
+}
+
+function followIn(container, item) {
+  const viewport = container.getBoundingClientRect();
+  const bounds = item.getBoundingClientRect();
+  if (bounds.left < viewport.left || bounds.right > viewport.right) {
+    container.scrollLeft += bounds.left + bounds.width / 2 - viewport.left - container.clientWidth / 2;
+  }
+  if (bounds.top < viewport.top || bounds.bottom > viewport.bottom) {
+    container.scrollTop += bounds.top + bounds.height / 2 - viewport.top - container.clientHeight / 2;
+  }
+}
+
+function renderConstruction(frame, atEnd) {
+  const { createdCount, linked, index } = frame;
+  const { nodes, array } = state.tree;
+  const created = new Set(nodes.slice(0, createdCount).map(node => node.id));
+  for (const [id, element] of nodeElements) element.toggleAttribute("hidden", !created.has(id));
+  for (const [id, edge] of edges) edge.toggleAttribute("hidden", !linked.has(id));
+  $("empty-tree").hidden = createdCount > 0;
+  $("empty-tree").textContent = atEnd ? "This tree is empty." : "Nodes appear when Java creates them.";
+  $("node-count").textContent = createdCount + (createdCount === 1 ? " node" : " nodes");
+  arrayElements.forEach((cell, slot) => cell.classList.toggle("active", slot === index));
+  if (arrayElements[index]) followIn($("array-cells"), arrayElements[index]);
+  $("array-index").textContent = index >= array.length ? "Index " + index + " · out of bounds" : "Index " + index;
+  $("build-result").hidden = false;
+  const skipped = array.filter(value => value !== null).length - nodes.length;
+  const progress = createdCount + " created · " + linked.size + " connected";
+  $("build-summary").textContent = progress + (atEnd && skipped
+    ? " · " + skipped + (skipped === 1 ? " slot skipped" : " slots skipped") + " because their path from the root contains null"
+    : "");
+  $("traverse-built").hidden = !atEnd;
+}
+
+function renderStep() {
+  const { step, frames, printed, timer } = state;
+  const frame = frames[step];
+  const { line, current, target, explanation, printedCount, pending } = frame;
+  const atEnd = step === frames.length - 1;
+  const building = state.mode === "build";
+  const output = building ? [] : printed.slice(0, printedCount);
+  $("build-result").hidden = !building;
+  if (building) renderConstruction(frame, atEnd);
+  const printedIds = new Set(output.map(node => node.id));
+  for (const [id, element] of nodeElements) {
+    element.classList.toggle("visited", printedIds.has(id));
+    element.classList.toggle("current", id === current?.id);
+    element.classList.toggle("target", id === target?.id);
+    element.querySelector(".halo").toggleAttribute("hidden", id !== current?.id);
+  }
+  if (current) followIn($("tree").parentElement, nodeElements.get(current.id));
+  for (const [id, { row }] of codeLines) {
+    row.classList.toggle("active", id === line);
+    if (id === line) row.setAttribute("aria-current", "step");
+    else row.removeAttribute("aria-current");
+  }
+  const active = codeLines.get(line);
+  const code = $("code");
+  const rowBounds = active.row.getBoundingClientRect();
+  const codeBounds = code.getBoundingClientRect();
+  if (rowBounds.top < codeBounds.top || rowBounds.bottom > codeBounds.bottom) {
+    code.scrollTop += rowBounds.top - codeBounds.top - (code.clientHeight - rowBounds.height) / 2;
+  }
+  const levelOrder = state.mode === "levelOrder";
+  $("line-number").textContent = "Line " + active.number;
+  $("current-code").textContent = active.text;
+  $("explanation").textContent = explanation + (atEnd ? (building ? " Build complete." : " Traversal complete.") : "");
+  $("pending-label").textContent = building ? "Call stack · array indices"
+    : levelOrder ? "Queue · front to back" : "Call stack · root to top";
+  const pendingLabels = building ? pending : pending.map(node => node?.value ?? "null");
+  $("pending").textContent = pendingLabels.length ? pendingLabels.join(" → ") : "Empty";
+  if (!building) renderOutput(output, line, current);
+  $("progress").textContent = "Step " + (step + 1) + " / " + frames.length;
+  $("timeline").value = step + 1;
+  $("timeline").setAttribute("aria-valuetext", $("progress").textContent);
+  $("prev").disabled = step === 0;
+  $("reset").disabled = step === 0;
+  $("next").disabled = atEnd;
+  $("play").querySelector("span").textContent = timer !== null ? "Pause"
+    : atEnd ? "Replay" : "Play";
+  $("play-icon").setAttribute("d", timer !== null ? "M9 5v14m6-14v14" : "m8 5 12 7-12 7z");
+}
+
+function renderOutput(output, line, current) {
+  $("values").replaceChildren();
+  if (output.length === 0) {
+    const prompt = document.createElement("p");
+    prompt.textContent = state.tree.root ? "Values appear as the print line runs." : "The empty tree prints no values.";
+    $("values").append(prompt);
+  }
+  output.forEach((node, index) => {
+    if (index) {
+      const arrow = document.createElement("span");
+      arrow.className = "separator";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      $("values").append(arrow);
+    }
+    const chip = document.createElement("span");
+    chip.className = line === "visit" && node === current ? "chip current" : "chip";
+    chip.textContent = node.value;
+    $("values").append(chip);
+  });
+}
+
+function stop() {
+  clearInterval(state.timer);
+  state.timer = null;
+}
+
+function seek(step) {
+  stop();
+  state.step = Math.max(0, Math.min(state.frames.length - 1, step));
+  renderStep();
+}
+
+function resetMode(constructionFrames) {
+  stop();
+  state.step = 0;
+  const { frames, printed } = constructionFrames
+    ? { frames: constructionFrames, printed: [] }
+    : traceTraversal(state.tree.root, state.mode);
+  state.frames = frames;
+  state.printed = printed;
+  $("timeline").max = frames.length;
+  drawCode();
+  renderStep();
+}
+
+function loadInput(input) {
+  let constructionFrames;
+  try {
+    if (state.mode === "build") {
+      const { frames, tree } = traceConstruction([null, ...parseValues(input)]);
+      state.tree = tree;
+      state.buildInput = input;
+      constructionFrames = frames;
+    } else {
+      state.tree = parseTree(input);
+      state.traversalInput = input;
+    }
+  } catch (error) {
+    $("input-error").textContent = error.message;
+    $("input-error").hidden = false;
+    $("tree-input").setAttribute("aria-invalid", "true");
+    return;
+  }
+  $("input-error").hidden = true;
+  $("tree-input").removeAttribute("aria-invalid");
+  drawTree();
+  drawArray();
+  $("tree").parentElement.scrollTo(0, 0);
+  resetMode(constructionFrames);
+}
+
+$("tree-form").addEventListener("submit", event => {
+  event.preventDefault();
+  loadInput($("tree-input").value);
+});
+$("example").addEventListener("click", () => {
+  const input = state.mode === "build" ? buildExample : example;
+  $("tree-input").value = input;
+  loadInput(input);
+});
+function selectMode(button) {
+  if (state.mode === button.dataset.mode) return;
+  const changingActivity = state.mode === "build" || button.dataset.mode === "build";
+  document.querySelector('[aria-pressed="true"][data-mode]').setAttribute("aria-pressed", "false");
+  button.setAttribute("aria-pressed", "true");
+  state.mode = button.dataset.mode;
+  if (changingActivity) {
+    const input = state.mode === "build" ? state.buildInput : state.traversalInput;
+    $("tree-input").value = input;
+    loadInput(input);
+    return;
+  }
+  resetMode();
+}
+document.querySelectorAll("[data-mode]").forEach(button => {
+  button.addEventListener("click", () => selectMode(button));
+});
+$("traverse-built").addEventListener("click", () => {
+  state.traversalInput = compactInput(state.tree.root);
+  const inorder = document.querySelector('[data-mode="inorder"]');
+  selectMode(inorder);
+  inorder.focus();
+});
+$("reset").addEventListener("click", () => seek(0));
+$("prev").addEventListener("click", () => seek(state.step - 1));
+$("next").addEventListener("click", () => seek(state.step + 1));
+$("timeline").addEventListener("input", event => seek(Number(event.target.value) - 1));
+function startPlayback() {
+  state.timer = setInterval(() => {
+    state.step++;
+    if (state.step === state.frames.length - 1) stop();
+    renderStep();
+  }, Number($("speed").value));
+}
+$("speed").addEventListener("change", () => {
+  if (state.timer === null) return;
+  stop();
+  startPlayback();
+});
+$("play").addEventListener("click", () => {
+  if (state.timer !== null) {
+    stop();
+  } else {
+    if (state.step === state.frames.length - 1) state.step = 0;
+    startPlayback();
+  }
+  renderStep();
+});
+$("copy").addEventListener("click", async () => {
+  const source = javaProgram(state.tree, state.mode);
+  const label = $("copy").querySelector("span");
+  try {
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(source);
+    } else {
+      const field = document.createElement("textarea");
+      field.value = source;
+      field.style.cssText = "position: fixed; opacity: 0;";
+      document.body.append(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      $("copy").focus();
+      if (!copied) throw new Error("Clipboard unavailable");
+    }
+    label.textContent = "Copied!";
+  } catch {
+    label.textContent = "Use download";
+  }
+  setTimeout(() => { label.textContent = "Copy"; }, 1800);
+});
+$("download").addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([javaProgram(state.tree, state.mode)], { type: "text/plain" }));
+  link.download = "Main.java";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+$("help-button").addEventListener("click", () => $("help").showModal());
+loadInput(example);
+
+</script>
+</body>
+</html>
