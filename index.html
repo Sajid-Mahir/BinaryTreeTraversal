@@ -593,10 +593,10 @@ dialog li + li { margin-top: 8px; }
     </div>
     <section class="panel lesson" id="heap-notes">
       <h2>Chapter 6 · Heap notes</h2>
-      <details open><summary>Complete tree, array, and heap order</summary><p>Index 0 is unused. At index <code>i</code>, the parent is <code>i / 2</code> and the children are <code>2 * i</code> and <code>2 * i + 1</code>. Each parent is at least as large as its children in a max-heap, and at most as large in a min-heap. Ties are allowed. <code>getMax()</code> (max-heap) or <code>getMin()</code> (min-heap) reads the root in O(1) time.</p></details>
-      <details><summary>Swim, sink, increase/decrease key, and build heap</summary><p><code>insert</code> appends at the next free index and calls <code>swim</code>. <code>increaseKey</code> (max-heap) or <code>decreaseKey</code> (min-heap) updates a priority at index <code>i</code> and swims upward. <code>extractMax</code> / <code>extractMin</code> removes the root, moves the last key into index 1, and calls <code>sink</code> (<code>max-heapify</code> / <code>min-heapify</code>). Bottom-up <code>buildMaxHeap</code> / <code>buildMinHeap</code> starts at the last internal node <code>n / 2</code> on an unsorted array and costs O(n).</p></details>
-      <details><summary>Heapsort (In-Place vs. Out-of-Place)</summary><p>In-place heapsort uses O(1) extra space: a max-heap moves the largest elements to the end for <strong>ascending</strong> order, whereas a min-heap moves the smallest elements to the end for <strong>descending</strong> order. Out-of-place heapsort uses O(n) extra space to preserve the original input array and returns a sorted copy.</p></details>
-      <details><summary>Priority Queue via Heap</summary><p>A standard queue serves items FIFO (First In, First Out). A <strong>Priority Queue</strong> serves the highest-priority (max-heap) or lowest-priority (min-heap) item next. Backing a Priority Queue with a heap gives O(1) <code>getHighestPriority()</code>, O(log n) <code>enqueue()</code> via <code>swim</code>, and O(log n) <code>dequeue()</code> via <code>sink</code>. Use a balanced BST instead when you need to search arbitrary keys or iterate all keys in sorted order.</p></details>
+      <details open><summary>Complete tree, array, and heap order</summary><p>Index 0 is unused. At index <code>i</code>, <code>parent(i) = i / 2</code>, <code>leftChild(i) = 2 * i</code>, and <code>rightChild(i) = 2 * i + 1</code>. Each parent is at least as large as its children in a <code>MaxHeap</code>, and at most as large in a <code>MinHeap</code>. <code>getMaximum_getMax_peek()</code> / <code>getMinimum_getMin_peek()</code> reads index 1 in O(1) time.</p></details>
+      <details><summary>Recursive swim, sink, increase/decrease key, and build heap</summary><p><code>maxHeapInsert_insert(key)</code> increments <code>size</code>, appends a placeholder (<code>Integer.MIN_VALUE</code> / <code>-∞</code> for Max-Heap, <code>Integer.MAX_VALUE</code> / <code>+∞</code> for Min-Heap), and calls <code>heapIncreaseKey_increaseKey</code> / <code>heapDecreaseKey_decreaseKey</code>, which invokes recursive <code>swim_heapifyUp(i)</code>. <code>heapExtractMax_extractMax_deleteMax()</code> / <code>heapExtractMin_extractMin_deleteMin()</code> moves <code>heap[size]</code> to index 1, decrements <code>size</code>, and calls recursive <code>maxHeapify_sink</code> / <code>minHeapify_sink</code>. Bottom-up <code>buildMaxHeap</code> / <code>buildMinHeap</code> starts at <code>n / 2</code> on an unsorted array and costs O(n).</p></details>
+      <details><summary>Heapsort (In-Place vs. Out-of-Place)</summary><p><code>heapSort_inPlace</code> uses O(1) extra space: a Max-Heap moves the largest elements to the end for <strong>ascending</strong> order, whereas a Min-Heap moves the smallest elements to the end for <strong>descending</strong> order. <code>heapSort_outOfPlace</code> uses O(n) extra space to preserve the original 0-indexed input array and returns a new sorted array.</p></details>
+      <details><summary>Priority Queue via Heap</summary><p>A standard queue serves items FIFO (First In, First Out). A <strong>Priority Queue</strong> (<code>HeapPriorityQueue</code>) serves the highest-priority (Max-Heap) or lowest-priority (Min-Heap) <code>Task</code> next. It supports O(1) <code>getMaximum_getHighestPriority_peek()</code>, O(log n) <code>maxHeapInsert_enqueue()</code> via <code>swim_heapifyUp</code>, O(log n) <code>heapExtractMax_dequeue()</code> via <code>maxHeapify_sink</code>, and O(log n) <code>heapIncreaseKey_increasePriority()</code>.</p></details>
     </section>
     <section class="panel lesson" id="graph-notes" hidden>
       <h2>Chapter 7 · Graph notes</h2>
@@ -1433,165 +1433,252 @@ function lessonRows(source) {
 
 function heapModesFor(max) {
   return {
-    insert: ["Insert · swim", "Append at the next free index, then swim toward the root.", "O(log n)"],
-    getExtreme: [max ? "Get Max · getMax()" : "Get Min · getMin()", max ? "Read the largest key directly from index 1." : "Read the smallest key directly from index 1.", "O(1)"],
-    extract: [max ? "Extract Max · sink" : "Extract Min · sink", max ? "Remove the maximum at root, move the last key to index 1, and sink." : "Remove the minimum at root, move the last key to index 1, and sink.", "O(log n)"],
-    changeKey: [max ? "Increase Key · swim" : "Decrease Key · swim", max ? "Update a key at index i to a larger value and swim upward." : "Update a key at index i to a smaller value and swim upward.", "O(log n)"],
-    build: [max ? "Build Max-Heap" : "Build Min-Heap", "Start with an unsorted array and sink each internal node from size/2 down to 1.", "O(n)"],
-    inplace: ["Heapsort (In-Place)", max ? "Build a max-heap, then move each max to the sorted tail (Ascending)." : "Build a min-heap, then move each min to the sorted tail (Descending).", "O(n log n)"],
-    outplace: ["Heapsort (Out-of-Place)", "Insert into a separate heap, then extract into a new sorted[] array (Ascending).", "O(n log n)"],
-    pq: ["Priority Queue (via Heap)", max ? "Enqueue tasks by priority and serve the highest-priority task first using a Max-Heap." : "Enqueue tasks by priority and serve the lowest-priority task first using a Min-Heap.", "O(log n) enqueue/dequeue"],
+    insert: ["Insert · swim", "Increment size, place -∞/+∞ placeholder, then update key and swim recursively.", "O(log n)"],
+    getExtreme: [max ? "Get Max · getMax()" : "Get Min · getMin()", max ? "Read the largest key directly from heap[1]." : "Read the smallest key directly from heap[1].", "O(1)"],
+    extract: [max ? "Extract Max · sink" : "Extract Min · sink", max ? "Save heap[1], move heap[size] to root, decrement size, and call maxHeapify_sink." : "Save heap[1], move heap[size] to root, decrement size, and call minHeapify_sink.", "O(log n)"],
+    changeKey: [max ? "Increase Key · swim" : "Decrease Key · swim", max ? "Validate and update heap[i], then recursively call swim_heapifyUp(i)." : "Validate and update heap[i], then recursively call swim_heapifyUp(i).", "O(log n)"],
+    build: [max ? "Build Max-Heap" : "Build Min-Heap", "Start with an unsorted array arr[1..n] and sink each internal node from n/2 down to 1.", "O(n)"],
+    inplace: ["Heapsort (In-Place)", max ? "Build a Max-Heap, then move each max to the sorted tail (Ascending)." : "Build a Min-Heap, then move each min to the sorted tail (Descending).", "O(n log n)"],
+    outplace: ["Heapsort (Out-of-Place)", max ? "Insert into a separate MaxHeap, then extract into sorted[] from right to left (Ascending)." : "Insert into a separate MinHeap, then extract into sorted[] from left to right (Ascending).", "O(n log n)"],
+    pq: ["Priority Queue (via Heap)", max ? "Enqueue tasks into HeapPriorityQueue and serve the highest-priority task first." : "Enqueue tasks into HeapPriorityQueue and serve the lowest-priority task first.", "O(log n) enqueue/dequeue"],
   };
 }
 const heapModes = heapModesFor(true);
 
 function heapMethods(mode, max) {
-  const getMethod = max ? "getMax" : "getMin";
-  const extractMethod = max ? "extractMax" : "extractMin";
+  const clsName = max ? "MaxHeap" : "MinHeap";
+  const getMethod = max ? "getMaximum_getMax_peek" : "getMinimum_getMin_peek";
+  const insertMethod = max ? "maxHeapInsert_insert" : "minHeapInsert_insert";
+  const keyMethod = max ? "heapIncreaseKey_increaseKey" : "heapDecreaseKey_decreaseKey";
+  const extractMethod = max ? "heapExtractMax_extractMax_deleteMax" : "heapExtractMin_extractMin_deleteMin";
+  const sinkMethod = max ? "maxHeapify_sink" : "minHeapify_sink";
   const buildMethod = max ? "buildMaxHeap" : "buildMinHeap";
-  const keyMethod = max ? "increaseKey" : "decreaseKey";
   const extremumVar = max ? "largest" : "smallest";
   const cmpBetter = max ? ">" : "<";
   const cmpParentWorse = max ? "<" : ">";
-  const cmpParentOk = max ? ">=" : "<=";
+  const infConst = max ? "Integer.MIN_VALUE" : "Integer.MAX_VALUE";
+  const infSign = max ? "-infinity" : "+infinity";
+  const emptyMsg = max ? "Error: Heap is empty!" : "Error: Heap is empty!";
+  const keyErrMsg = max ? "smaller" : "larger";
 
-  if (mode === "getExtreme") return lessonRows(`static int ${getMethod}(int[] heap, int size) {
-empty|    if (size == 0) throw new IllegalStateException("Heap is empty!");
+  const oopHeader = `private int[] heap;
+private int size;
+
+public ${clsName}(int capacity) {
+    this.heap = new int[capacity + 1];
+    this.size = 0;
+}
+
+public boolean isEmpty() {
+    return size == 0;
+}`;
+
+  const isEmptyMethod = `public boolean isEmpty() {
+    return size == 0;
+}`;
+
+  const helpersParent = `private static int parent(int i) {
+    return i / 2;
+}`;
+  const helpersChild = `private static int leftChild(int i) {
+    return 2 * i;
+}
+
+private static int rightChild(int i) {
+    return 2 * i + 1;
+}`;
+  const swapCode = `private static void swap(int[] arr, int a, int b) {
+    int temp = arr[a];
+    arr[a] = arr[b];
+    arr[b] = temp;
+}`;
+
+  if (mode === "getExtreme") return lessonRows(`${isEmptyMethod}
+
+public int ${getMethod}() {
+empty|    if (isEmpty()) {
+        System.out.println("${emptyMsg}");
+        return ${infConst};
+    }
 root|    return heap[1];
 }`);
-  const swim = `static void insert(int[] heap, int size, int key) {
-append|    heap[size] = key;
-    swim(heap, size);
-}
 
-static void swim(int[] heap, int i) {
-swim|    while (i > 1 && heap[i / 2] ${cmpParentWorse} heap[i]) {
-upSwap|        swap(heap, i, i / 2);
-up|        i = i / 2;
+  const swimBlock = `public void ${keyMethod}(int i, int newKey) {
+bounds|    if (i < 1 || i > size) {
+        System.out.println("Error: Invalid heap index " + i);
+        return;
     }
-}`;
-  const changeKey = `static void ${keyMethod}(int[] heap, int size, int i, int newKey) {
-checkKey|    if (newKey ${cmpParentWorse} heap[i]) throw new IllegalArgumentException("Invalid key update");
+checkKey|    if (newKey ${cmpParentWorse} heap[i]) {
+        System.out.println("Error: new key (" + newKey + ") is ${keyErrMsg} than current key (" + heap[i] + ")");
+        return;
+    }
 setKey|    heap[i] = newKey;
-    swim(heap, i);
+callSwim|    swim_heapifyUp(i);
 }
 
-static void swim(int[] heap, int i) {
-swim|    while (i > 1 && heap[i / 2] ${cmpParentWorse} heap[i]) {
-upSwap|        swap(heap, i, i / 2);
-up|        i = i / 2;
+private void swim_heapifyUp(int i) {
+swimBase|    if (i <= 1) {
+        return; // Base case: reached root
+    }
+swimParent|    int p = parent(i);
+swimCmp|    if (heap[p] ${cmpParentWorse} heap[i]) {
+upSwap|        swap(heap, i, p);
+upRecurse|        swim_heapifyUp(p); // Recurse upward on parent
     }
 }`;
-  const sink = `static void sink(int[] arr, int i, int heapSize) {
-sink|    while (2 * i <= heapSize) {
-left|        int left = 2 * i, ${extremumVar} = i;
-        if (left <= heapSize && arr[left] ${cmpBetter} arr[${extremumVar}]) ${extremumVar} = left;
-right|        int right = 2 * i + 1;
-        if (right <= heapSize && arr[right] ${cmpBetter} arr[${extremumVar}]) ${extremumVar} = right;
-check|        if (${extremumVar} == i) break;
+
+  const insertBlock = `public void ${insertMethod}(int key) {
+overflow|    if (size == heap.length - 1) {
+        System.out.println("Error: Heap overflow! Cannot insert " + key);
+        return;
+    }
+incSize|    size++;
+placeholder|    heap[size] = ${infConst}; // Placeholder (${infSign})
+callInc|    ${keyMethod}(size, key);
+}`;
+
+  const sinkBlock = `public static void ${sinkMethod}(int[] arr, int i, int heapSize) {
+sinkInit|    int left = leftChild(i);
+    int right = rightChild(i);
+    int ${extremumVar} = i;
+sinkLeft|    if (left <= heapSize && arr[left] ${cmpBetter} arr[${extremumVar}]) {
+        ${extremumVar} = left;
+    }
+sinkRight|    if (right <= heapSize && arr[right] ${cmpBetter} arr[${extremumVar}]) {
+        ${extremumVar} = right;
+    }
+sinkCmp|    if (${extremumVar} != i) {
 downSwap|        swap(arr, i, ${extremumVar});
-down|        i = ${extremumVar};
+downRecurse|        ${sinkMethod}(arr, ${extremumVar}, heapSize);
     }
 }`;
-  const extract = `static int ${extractMethod}(int[] heap, int size) {
-empty|    if (size == 0) throw new IllegalStateException("Heap underflow!");
-save|    int extremeVal = heap[1];
+
+  const extractBlock = `public int ${extractMethod}() {
+empty|    if (isEmpty()) {
+        System.out.println("Error: Heap underflow!");
+        return ${infConst};
+    }
+save|    int ${max ? "maxVal" : "minVal"} = heap[1];
 move|    heap[1] = heap[size];
-    sink(heap, 1, size - 1);
-extracted|    return extremeVal;
+decSize|    size--;
+callSink|    ${sinkMethod}(heap, 1, size);
+extracted|    return ${max ? "maxVal" : "minVal"};
 }`;
-  const build = `static void ${buildMethod}(int[] arr, int n) {
+
+  const buildBlock = `public static void ${buildMethod}(int[] arr, int n) {
 buildAt|    for (int i = n / 2; i >= 1; i--) {
-        sink(arr, i, n);
+buildSink|        ${sinkMethod}(arr, i, n);
     }
 }`;
-  const inplace = `static void heapSortInPlace(int[] arr, int n) {
-    ${buildMethod}(arr, n);
+
+  const inplaceBlock = `public static void heapSort_inPlace(int[] arr, int n) {
+sortBuild|    ${buildMethod}(arr, n);
+    int heapSize = n;
     for (int i = n; i >= 2; i--) {
 place|        swap(arr, 1, i);
-        sink(arr, 1, i - 1);
+sortDec|        heapSize--;
+sortSink|        ${sinkMethod}(arr, 1, heapSize);
     }
 }`;
-  const outplace = max ? `static int[] heapSortOutOfPlace(int[] input) {
+
+  const outplaceBlock = max ? `public static int[] heapSort_outOfPlace(int[] input) {
     int n = input.length;
-    int[] heap = new int[n + 1];
+    MaxHeap mh = new MaxHeap(n);
     for (int i = 0; i < n; i++) {
-        insert(heap, i + 1, input[i]);
+outInsert|        mh.${insertMethod}(input[i]);
     }
     int[] sorted = new int[n];
     for (int i = n - 1; i >= 0; i--) {
-result|        sorted[i] = ${extractMethod}(heap, i + 1);
+result|        sorted[i] = mh.${extractMethod}();
     }
     return sorted;
-}` : `static int[] heapSortOutOfPlace(int[] input) {
+}` : `public static int[] heapSort_outOfPlace(int[] input) {
     int n = input.length;
-    int[] heap = new int[n + 1];
+    MinHeap mh = new MinHeap(n);
     for (int i = 0; i < n; i++) {
-        insert(heap, i + 1, input[i]);
+outInsert|        mh.${insertMethod}(input[i]);
     }
     int[] sorted = new int[n];
     for (int i = 0; i < n; i++) {
-result|        sorted[i] = ${extractMethod}(heap, n - i);
+result|        sorted[i] = mh.${extractMethod}();
     }
     return sorted;
 }`;
-  const pq = `static class Task {
+
+  const pqEnqueue = max ? "maxHeapInsert_enqueue" : "minHeapInsert_enqueue";
+  const pqInc = max ? "heapIncreaseKey_increasePriority" : "heapDecreaseKey_decreasePriority";
+  const pqDeq = max ? "heapExtractMax_dequeue" : "heapExtractMin_dequeue";
+  const pqBlock = `class Task {
     String name;
     int priority;
     Task(String name, int priority) { this.name = name; this.priority = priority; }
 }
 
-static void enqueue(Task[] heap, int size, Task task) {
-pqEnqueue|    heap[size] = task;
-    swimPQ(heap, size);
+public void ${pqEnqueue}(String name, int priority) {
+pqOverflow|    if (size == heap.length - 1) {
+        System.out.println("Error: Priority Queue overflow!");
+        return;
+    }
+pqIncSize|    size++;
+pqPlaceholder|    heap[size] = new Task(name, ${infConst});
+pqCallInc|    ${pqInc}(size, priority);
 }
 
-static void swimPQ(Task[] heap, int i) {
-pqSwim|    while (i > 1 && heap[i / 2].priority ${cmpParentWorse} heap[i].priority) {
-pqUpSwap|        swapTask(heap, i, i / 2);
-pqUp|        i = i / 2;
+public void ${pqInc}(int i, int newPriority) {
+    if (i < 1 || i > size || newPriority ${cmpParentWorse} heap[i].priority) return;
+pqSetKey|    heap[i].priority = newPriority;
+pqCallSwim|    swim_heapifyUp(i);
+}
+
+private void swim_heapifyUp(int i) {
+pqSwimBase|    if (i <= 1) return;
+pqSwimParent|    int p = parent(i);
+pqSwimCmp|    if (heap[p].priority ${cmpParentWorse} heap[i].priority) {
+pqUpSwap|        swap(i, p);
+pqUpRecurse|        swim_heapifyUp(p);
     }
 }
 
-static Task dequeue(Task[] heap, int size) {
+public Task ${pqDeq}() {
+pqEmpty|    if (size == 0) {
+        System.out.println("Error: Priority Queue underflow!");
+        return null;
+    }
 pqDequeue|    Task top = heap[1];
 pqMove|    heap[1] = heap[size];
-    sinkPQ(heap, 1, size - 1);
+    heap[size] = null;
+pqDecSize|    size--;
+pqCallSink|    if (size > 0) ${sinkMethod}(1);
 pqReturn|    return top;
 }
 
-static void sinkPQ(Task[] heap, int i, int size) {
-pqSink|    while (2 * i <= size) {
-pqLeft|        int left = 2 * i, ${extremumVar} = i;
-        if (left <= size && heap[left].priority ${cmpBetter} heap[${extremumVar}].priority) ${extremumVar} = left;
-pqRight|        int right = 2 * i + 1;
-        if (right <= size && heap[right].priority ${cmpBetter} heap[${extremumVar}].priority) ${extremumVar} = right;
-pqCheck|        if (${extremumVar} == i) break;
-pqDownSwap|        swapTask(heap, i, ${extremumVar});
-pqDown|        i = ${extremumVar};
+private void ${sinkMethod}(int i) {
+pqSinkInit|    int left = leftChild(i), right = rightChild(i), ${extremumVar} = i;
+pqSinkLeft|    if (left <= size && heap[left].priority ${cmpBetter} heap[${extremumVar}].priority) ${extremumVar} = left;
+pqSinkRight|    if (right <= size && heap[right].priority ${cmpBetter} heap[${extremumVar}].priority) ${extremumVar} = right;
+pqSinkCmp|    if (${extremumVar} != i) {
+pqDownSwap|        swap(i, ${extremumVar});
+pqDownRecurse|        ${sinkMethod}(${extremumVar});
     }
 }
 
-static void swapTask(Task[] heap, int a, int b) {
-    Task temp = heap[a];
-    heap[a] = heap[b];
-    heap[b] = temp;
+private int parent(int i) { return i / 2; }
+private int leftChild(int i) { return 2 * i; }
+private int rightChild(int i) { return 2 * i + 1; }
+private void swap(int a, int b) {
+    Task temp = heap[a]; heap[a] = heap[b]; heap[b] = temp;
 }`;
-  if (mode === "pq") return lessonRows(pq);
-  const swap = `static void swap(int[] arr, int a, int b) {
-    int temp = arr[a];
-    arr[a] = arr[b];
-    arr[b] = temp;
-}`;
-  const sources = {
-    insert: [swim],
-    extract: [extract, sink],
-    changeKey: [changeKey],
-    build: [build, sink],
-    inplace: [inplace, build, sink],
-    outplace: [outplace, swim, extract, sink],
+
+  if (mode === "pq") return lessonRows(pqBlock);
+  const sections = {
+    insert: [insertBlock, swimBlock, helpersParent, swapCode],
+    changeKey: [swimBlock, helpersParent, swapCode],
+    extract: [isEmptyMethod, extractBlock, sinkBlock, helpersChild, swapCode],
+    build: [buildBlock, sinkBlock, helpersChild, swapCode],
+    inplace: [inplaceBlock, buildBlock, sinkBlock, helpersChild, swapCode],
+    outplace: [oopHeader, outplaceBlock, insertBlock, swimBlock, extractBlock, sinkBlock, helpersParent, helpersChild, swapCode],
   };
-  return lessonRows([...sources[mode], swap].join("\n\n"));
+  return lessonRows(sections[mode].join("\n\n"));
 }
 
 function parsePqTasks(source) {
@@ -1614,6 +1701,7 @@ function runHeap(mode, input, key, max, extra = {}) {
   const labelKind = max ? "max" : "min";
   const indexArg = extra.index ?? 1;
   const tasks = extra.tasks ?? [];
+  const infLabel = max ? "-∞" : "+∞";
 
   if (["insert", "extract", "getExtreme", "changeKey"].includes(mode) && input.some((v, index) =>
     index > 0 && better(v, input[Math.floor((index + 1) / 2) - 1]))) {
@@ -1656,103 +1744,124 @@ function runHeap(mode, input, key, max, extra = {}) {
     });
   }
   function swap(i, j) { [a[i], a[j]] = [a[j], a[i]]; }
-  function insert(value) {
-    ioBox = { kind: "io-add", badge: "ADDING", value: "+ " + value, detail: "Appending " + value + " at index " + (size + 1) };
-    a[++size] = value;
-    emit("append", "Place " + value + " at index " + size + ".", size);
-    let i = size;
-    while (i > 1 && better(a[i], a[Math.floor(i / 2)])) {
-      const parent = Math.floor(i / 2);
-      emit("swim", "Compare " + a[i] + " with parent " + a[parent] + " at index " + parent + ". Swim up.", i, parent);
-      swap(i, parent);
-      emit("upSwap", "Swap index " + i + " and parent index " + parent + ".", i, parent);
-      i = parent;
-      emit("up", "Continue swimming from index " + i + ".", i);
+  function swimRecursive(i) {
+    emit("swimBase", i <= 1 ? "Base case: reached root (index 1). Return." : "Index " + i + " > 1; continue.", i);
+    if (i <= 1) return i;
+    const p = Math.floor(i / 2);
+    emit("swimParent", "Compute parent index p = " + i + " / 2 = " + p + ".", i, p);
+    const shouldSwap = better(a[i], a[p]);
+    emit("swimCmp", shouldSwap
+      ? "Compare parent " + a[p] + " with child " + a[i] + ": heap order violated, swap next."
+      : "Compare parent " + a[p] + " with child " + a[i] + ": heap property satisfied.", i, p);
+    if (shouldSwap) {
+      swap(i, p);
+      emit("upSwap", "Swap heap[" + i + "] and heap[" + p + "].", i, p);
+      emit("upRecurse", "Recurse upward: swim_heapifyUp(" + p + ").", p);
+      return swimRecursive(p);
     }
-    ioBox = { kind: "io-add", badge: "ADDED", value: "+ " + value, detail: value + " settled at index " + i };
-    emit("swim", "Heap property satisfied at index " + i + ".", i);
+    return i;
   }
-  function sink(i) {
-    while (2 * i <= size) {
-      emit("sink", "Node at index " + i + " (" + a[i] + ") has at least one child.", i);
-      const left = 2 * i;
-      let best = i;
-      if (left <= size && better(a[left], a[best])) best = left;
-      emit("left", "Check left child at index " + left + " (" + a[left] + "). Best so far: index " + best + ".", i, left);
-      const right = 2 * i + 1;
-      if (right <= size && better(a[right], a[best])) best = right;
-      emit("right", right <= size ? "Check right child at index " + right + " (" + a[right] + "). Priority child: index " + best + "." : "No right child. Priority index is " + best + ".", i, best);
-      emit("check", best === i ? "Parent " + a[i] + " already satisfies heap order. Stop." : "Child at index " + best + " (" + a[best] + ") takes priority. Swap next.", i, best);
-      if (best === i) return;
-      swap(i, best);
-      emit("downSwap", "Swap index " + i + " and index " + best + ".", i, best);
-      i = best;
-      emit("down", "Continue sinking from index " + i + ".", i);
+  function updateKey(i, newKey, fromInsert = false) {
+    emit("bounds", "Check index " + i + " is within 1.." + size + ".", i);
+    emit("checkKey", "Validate new key " + newKey + " against current key " + a[i] + ".", i);
+    a[i] = newKey;
+    if (fromInsert) {
+      ioBox = { kind: "io-add", badge: "ADDING", value: "+ " + newKey, detail: "Replaced " + infLabel + " with " + newKey + " at index " + i };
+    } else {
+      ioBox = { kind: "io-update", badge: max ? "INCREASE KEY" : "DECREASE KEY", value: input[i - 1] + " → " + newKey, detail: "Updated heap[" + i + "] = " + newKey };
     }
-    emit("sink", "Index " + i + " is a leaf (no children). Stop.", i <= size ? i : null);
+    emit("setKey", "Set heap[" + i + "] = " + newKey + ".", i);
+    emit("callSwim", "Call recursive swim_heapifyUp(" + i + ").", i);
+    const settled = swimRecursive(i);
+    if (fromInsert) {
+      ioBox = { kind: "io-add", badge: "ADDED", value: "+ " + newKey, detail: newKey + " settled at index " + settled };
+    } else {
+      ioBox = { kind: "io-update", badge: "KEY UPDATED", value: input[i - 1] + " → " + newKey, detail: newKey + " settled at index " + settled };
+    }
+  }
+  function insert(value) {
+    ioBox = { kind: "io-add", badge: "ADDING", value: "+ " + value, detail: "Appending placeholder " + infLabel + " at index " + (size + 1) };
+    emit("overflow", "Check capacity before inserting " + value + ".");
+    size++;
+    a[size] = "—";
+    emit("incSize", "Increment size to " + size + " (slot " + size + " allocated).", size);
+    a[size] = infLabel;
+    emit("placeholder", "Place " + infLabel + " placeholder at heap[" + size + "].", size);
+    emit("callInc", "Call " + (max ? "heapIncreaseKey_increaseKey" : "heapDecreaseKey_decreaseKey") + "(" + size + ", " + value + ").", size);
+    updateKey(size, value, true);
+  }
+  function sinkRecursive(i) {
+    const left = 2 * i;
+    const right = 2 * i + 1;
+    let best = i;
+    emit("sinkInit", "Compute left=" + left + ", right=" + right + ", " + (max ? "largest" : "smallest") + "=" + i + ".", i);
+    if (left <= size && better(a[left], a[best])) best = left;
+    emit("sinkLeft", left <= size ? "Check left child arr[" + left + "] (" + a[left] + ")." : "No left child (left=" + left + " > size=" + size + ").", i, left <= size ? left : null);
+    if (right <= size && better(a[right], a[best])) best = right;
+    emit("sinkRight", right <= size ? "Check right child arr[" + right + "] (" + a[right] + ")." : "No right child (right=" + right + " > size=" + size + ").", i, right <= size ? right : null);
+    emit("sinkCmp", best !== i ? "Child at index " + best + " (" + a[best] + ") takes priority. Swap next." : "Parent arr[" + i + "] (" + a[i] + ") satisfies heap order. Done.", i, best !== i ? best : null);
+    if (best !== i) {
+      swap(i, best);
+      emit("downSwap", "Swap arr[" + i + "] and arr[" + best + "].", i, best);
+      emit("downRecurse", "Recurse downward: " + (max ? "maxHeapify_sink" : "minHeapify_sink") + "(arr, " + best + ", " + size + ").", best);
+      sinkRecursive(best);
+    }
   }
   function extract() {
-    if (size === 0) {
-      emit("empty", "Heap underflow!");
-      return null;
-    }
-    emit("empty", "Heap is non-empty (size = " + size + ").");
+    emit("empty", size === 0 ? "Heap underflow!" : "Heap is non-empty (size = " + size + ").");
+    if (size === 0) return null;
     const root = a[1];
-    ioBox = { kind: "io-remove", badge: max ? "EXTRACT MAX" : "EXTRACT MIN", value: "− " + root, detail: "Removing root " + root + " from index 1" };
-    emit("save", "Save root " + root + " to return later.", 1);
-    a[1] = a[size--];
+    ioBox = { kind: "io-remove", badge: max ? "EXTRACT MAX" : "EXTRACT MIN", value: "− " + root, detail: "Saving root " + root + " from heap[1]" };
+    emit("save", "Save root " + root + " in " + (max ? "maxVal" : "minVal") + ".", 1);
+    a[1] = a[size];
+    emit("move", "Copy last element (" + a[1] + ") to heap[1].", 1);
+    size--;
     a.pop();
-    ioBox = { kind: "io-remove", badge: "REMOVED", value: "− " + root, detail: size ? "Moved " + a[1] + " to root; restoring heap" : "Heap is now empty" };
-    emit("move", "Move last element to root. Active size is now " + size + ".", size ? 1 : null);
-    if (size > 0) sink(1);
+    ioBox = { kind: "io-remove", badge: "REMOVED", value: "− " + root, detail: size ? "Moved " + a[1] + " to root; sinking" : "Heap is now empty" };
+    emit("decSize", "Decrement size to " + size + ".", size ? 1 : null);
+    emit("callSink", "Restore heap from root index 1 (size = " + size + ").", size ? 1 : null);
+    if (size > 0) sinkRecursive(1);
     emit("extracted", "Return extracted value " + root + ".");
     return root;
   }
 
   if (mode === "insert") insert(key);
   if (mode === "getExtreme") {
-    ioBox = { kind: "io-read", badge: max ? "GET MAX" : "GET MIN", value: String(a[1]), detail: "Checking heap size (" + size + ")" };
-    emit("empty", "The heap contains " + size + " keys.");
-    ioBox = { kind: "io-read", badge: max ? "MAX ROOT" : "MIN ROOT", value: String(a[1]), detail: "Returned from index 1 in O(1)" };
-    emit("root", (max ? "getMax()" : "getMin()") + " returns " + a[1] + " at index 1.", 1);
+    ioBox = { kind: "io-read", badge: max ? "GET MAX" : "GET MIN", value: String(a[1]), detail: "Checking isEmpty() (size = " + size + ")" };
+    emit("empty", "Heap is non-empty (size = " + size + ").");
+    ioBox = { kind: "io-read", badge: max ? "MAX ROOT" : "MIN ROOT", value: String(a[1]), detail: "Returned heap[1] in O(1)" };
+    emit("root", (max ? "getMaximum_getMax_peek()" : "getMinimum_getMin_peek()") + " returns " + a[1] + " from heap[1].", 1);
   }
   if (mode === "extract") removed = extract();
   if (mode === "changeKey") {
-    const oldVal = a[indexArg];
-    ioBox = { kind: "io-update", badge: max ? "INCREASE KEY" : "DECREASE KEY", value: oldVal + " → " + key, detail: "Updating index " + indexArg };
-    emit("checkKey", "Validate new key " + key + " against current key " + oldVal + " at index " + indexArg + ".", indexArg);
-    a[indexArg] = key;
-    emit("setKey", "Update heap[" + indexArg + "] = " + key + ".", indexArg);
-    let i = indexArg;
-    while (i > 1 && better(a[i], a[Math.floor(i / 2)])) {
-      const parent = Math.floor(i / 2);
-      emit("swim", "Compare " + a[i] + " with parent " + a[parent] + " at index " + parent + ". Swim up.", i, parent);
-      swap(i, parent);
-      emit("upSwap", "Swap index " + i + " and parent index " + parent + ".", i, parent);
-      i = parent;
-      emit("up", "Continue swimming from index " + i + ".", i);
-    }
-    ioBox = { kind: "io-update", badge: "KEY UPDATED", value: oldVal + " → " + key, detail: key + " settled at index " + i };
-    emit("swim", "Heap property restored at index " + i + ".", i);
+    ioBox = { kind: "io-update", badge: max ? "INCREASE KEY" : "DECREASE KEY", value: a[indexArg] + " → " + key, detail: "Checking index " + indexArg };
+    updateKey(indexArg, key, false);
   }
   if (mode === "build" || mode === "inplace") {
+    if (mode === "inplace") emit("sortBuild", "First build a valid " + (max ? "Max-Heap" : "Min-Heap") + " from arr[1.." + size + "].");
     for (let i = Math.floor(size / 2); i >= 1; i--) {
-      emit("buildAt", "Sink internal node at index " + i + " (" + a[i] + ").", i);
-      sink(i);
+      emit("buildAt", "Process internal node at index " + i + " (" + a[i] + ").", i);
+      emit("buildSink", "Call " + (max ? "maxHeapify_sink" : "minHeapify_sink") + "(arr, " + i + ", " + size + ").", i);
+      sinkRecursive(i);
     }
     if (mode === "build" && !frames.length) emit("buildAt", "No internal node needs to be processed.");
     if (mode === "inplace") {
       for (let end = size; end > 1; end--) {
         swap(1, end);
+        emit("place", "Swap root with arr[" + end + "] (" + a[end] + " moved to sorted slot).", 1, end);
         size--;
-        emit("place", "Place extreme " + a[end] + " at sorted index " + end + ". Shrink active heap to " + size + ".", 1, end);
-        sink(1);
+        emit("sortDec", "Decrement active heapSize to " + size + ".", 1, end);
+        emit("sortSink", "Call " + (max ? "maxHeapify_sink" : "minHeapify_sink") + "(arr, 1, " + size + ").", 1);
+        sinkRecursive(1);
       }
-      if (!frames.length) emit("place", "An array with zero or one key is already sorted.");
+      if (!frames.length) emit("sortBuild", "An array with zero or one key is already sorted.");
     }
   }
   if (mode === "outplace") {
-    input.forEach(insert);
+    input.forEach(val => {
+      emit("outInsert", "Insert " + val + " into separate " + (max ? "MaxHeap" : "MinHeap") + ".");
+      insert(val);
+    });
     ioBox = null;
     if (max) {
       for (let i = input.length - 1; i >= 0; i--) {
@@ -1768,55 +1877,75 @@ function runHeap(mode, input, key, max, extra = {}) {
     if (!frames.length) emit("result", "An empty input produces an empty result.");
   }
   if (mode === "pq") {
-    for (const task of tasks) {
-      ioBox = { kind: "io-add", badge: "ENQUEUE", value: task.name + " (" + task.priority + ")", detail: "Appending to priority queue at index " + (size + 1) };
-      a[++size] = { ...task };
-      emit("pqEnqueue", "Enqueue " + task.name + " with priority " + task.priority + " at index " + size + ".", size);
-      let i = size;
-      while (i > 1 && better(a[i].priority, a[Math.floor(i / 2)].priority)) {
-        const parent = Math.floor(i / 2);
-        emit("pqSwim", "Compare " + a[i].name + "(" + a[i].priority + ") with parent " + a[parent].name + "(" + a[parent].priority + ").", i, parent);
-        swap(i, parent);
-        emit("pqUpSwap", "Swap task at index " + i + " with parent index " + parent + ".", i, parent);
-        i = parent;
-        emit("pqUp", "Continue swimming from index " + i + ".", i);
+    function pqSwimRec(i) {
+      emit("pqSwimBase", i <= 1 ? "Base case: reached root (index 1)." : "Index " + i + " > 1.", i);
+      if (i <= 1) return i;
+      const p = Math.floor(i / 2);
+      emit("pqSwimParent", "Parent index p = " + i + " / 2 = " + p + ".", i, p);
+      const go = better(a[i].priority, a[p].priority);
+      emit("pqSwimCmp", go
+        ? "Compare " + a[p].name + "(" + a[p].priority + ") with " + a[i].name + "(" + a[i].priority + "): swap."
+        : "Priority order satisfied at index " + i + ".", i, p);
+      if (go) {
+        swap(i, p);
+        emit("pqUpSwap", "Swap task at index " + i + " with parent index " + p + ".", i, p);
+        emit("pqUpRecurse", "Recurse upward: swim_heapifyUp(" + p + ").", p);
+        return pqSwimRec(p);
       }
-      ioBox = { kind: "io-add", badge: "IN QUEUE", value: task.name + " (" + task.priority + ")", detail: "Settled at index " + i + " · top is " + a[1].name + "(" + a[1].priority + ")" };
-      emit("pqSwim", "Task " + task.name + " is in priority position at index " + i + ".", i);
+      return i;
+    }
+    function pqSinkRec(i) {
+      const left = 2 * i, right = 2 * i + 1;
+      let best = i;
+      emit("pqSinkInit", "Compute left=" + left + ", right=" + right + " for index " + i + ".", i);
+      if (left <= size && better(a[left].priority, a[best].priority)) best = left;
+      emit("pqSinkLeft", left <= size ? "Check left child " + a[left].name + "(" + a[left].priority + ")." : "No left child.", i, left <= size ? left : null);
+      if (right <= size && better(a[right].priority, a[best].priority)) best = right;
+      emit("pqSinkRight", right <= size ? "Check right child " + a[right].name + "(" + a[right].priority + ")." : "No right child.", i, right <= size ? right : null);
+      emit("pqSinkCmp", best !== i ? "Swap with priority child at index " + best + "." : "Task at index " + i + " satisfies priority order.", i, best !== i ? best : null);
+      if (best !== i) {
+        swap(i, best);
+        emit("pqDownSwap", "Swap index " + i + " and index " + best + ".", i, best);
+        emit("pqDownRecurse", "Recurse downward from index " + best + ".", best);
+        pqSinkRec(best);
+      }
+    }
+    for (const task of tasks) {
+      ioBox = { kind: "io-add", badge: "ENQUEUE", value: task.name + " (" + task.priority + ")", detail: "Appending placeholder " + infLabel + " at index " + (size + 1) };
+      emit("pqOverflow", "Check capacity before enqueueing " + task.name + ".");
+      size++;
+      a[size] = { name: "", priority: "—" };
+      emit("pqIncSize", "Increment size to " + size + ".", size);
+      a[size] = { name: task.name, priority: infLabel };
+      emit("pqPlaceholder", "Place Task(" + task.name + ", " + infLabel + ") at heap[" + size + "].", size);
+      emit("pqCallInc", "Call " + (max ? "heapIncreaseKey_increasePriority" : "heapDecreaseKey_decreasePriority") + "(" + size + ", " + task.priority + ").", size);
+      a[size] = { ...task };
+      ioBox = { kind: "io-add", badge: "ENQUEUE", value: task.name + " (" + task.priority + ")", detail: "Set priority " + task.priority + " at index " + size };
+      emit("pqSetKey", "Set heap[" + size + "].priority = " + task.priority + ".", size);
+      emit("pqCallSwim", "Call recursive swim_heapifyUp(" + size + ").", size);
+      const settled = pqSwimRec(size);
+      ioBox = { kind: "io-add", badge: "IN QUEUE", value: task.name + " (" + task.priority + ")", detail: "Settled at index " + settled + " · top is " + a[1].name + "(" + a[1].priority + ")" };
     }
     while (size > 0) {
+      emit("pqEmpty", "Priority Queue is non-empty (size = " + size + ").");
       const top = a[1];
       ioBox = { kind: "io-remove", badge: "DEQUEUE", value: top.name + " (" + top.priority + ")", detail: "Serving next " + (max ? "highest" : "lowest") + "-priority task" };
-      emit("pqDequeue", "Dequeue root task " + top.name + " (priority " + top.priority + ").", 1);
-      a[1] = a[size--];
+      emit("pqDequeue", "Save root task " + top.name + "(" + top.priority + ").", 1);
+      a[1] = a[size];
+      a[size] = { name: "—", priority: "—" };
+      emit("pqMove", size > 1 ? "Move last task " + a[1].name + "(" + a[1].priority + ") to root." : "Clear last task slot.", size > 1 ? 1 : null);
+      size--;
       a.pop();
-      emit("pqMove", size ? "Move last task " + a[1].name + "(" + a[1].priority + ") to root; size = " + size + "." : "Last task removed; queue is now empty.", size ? 1 : null);
-      if (size > 0) {
-        let i = 1;
-        while (2 * i <= size) {
-          emit("pqSink", "Sink task at index " + i + " (" + a[i].name + ":" + a[i].priority + ").", i);
-          const left = 2 * i;
-          let best = i;
-          if (left <= size && better(a[left].priority, a[best].priority)) best = left;
-          emit("pqLeft", "Check left child " + a[left].name + "(" + a[left].priority + ").", i, left);
-          const right = 2 * i + 1;
-          if (right <= size && better(a[right].priority, a[best].priority)) best = right;
-          emit("pqRight", right <= size ? "Check right child " + a[right].name + "(" + a[right].priority + ")." : "No right child.", i, best);
-          emit("pqCheck", best === i ? "Task at index " + i + " satisfies priority order." : "Swap with priority child at index " + best + ".", i, best);
-          if (best === i) break;
-          swap(i, best);
-          emit("pqDownSwap", "Swap index " + i + " and index " + best + ".", i, best);
-          i = best;
-          emit("pqDown", "Continue sinking from index " + i + ".", i);
-        }
-      }
+      emit("pqDecSize", "Decrement size to " + size + ".", size ? 1 : null);
+      emit("pqCallSink", size > 0 ? "Call recursive sink from index 1." : "Queue is now empty; skip sink.", size ? 1 : null);
+      if (size > 0) pqSinkRec(1);
       pqServed.push({ ...top });
       ioBox = { kind: "io-remove", badge: "SERVED", value: top.name + " (" + top.priority + ")", detail: "Served #" + pqServed.length + (size ? " · next: " + a[1].name + "(" + a[1].priority + ")" : " · queue empty") };
-      emit("pqReturn", "Served " + top.name + "(" + top.priority + ").");
+      emit("pqReturn", "Return served task " + top.name + "(" + top.priority + ").");
     }
   }
 
-  const result = mode === "getExtreme" ? (max ? "getMax() = " : "getMin() = ") + a[1]
+  const result = mode === "getExtreme" ? (max ? "getMaximum_getMax_peek() = " : "getMinimum_getMin_peek() = ") + a[1]
     : mode === "pq" ? "Served order: " + pqServed.map(t => t.name + "(" + t.priority + ")").join(" → ")
     : (removed === undefined ? "" : "Extracted " + removed + " · ") + "[" + (mode === "outplace" ? sorted : a.slice(1)).join(", ") + "]";
   return {
@@ -1826,40 +1955,112 @@ function runHeap(mode, input, key, max, extra = {}) {
 }
 
 function heapProgram(mode, input, key, rows, max = true, extra = {}) {
-  if (mode === "pq") {
-    const tasks = extra.tasks ?? [];
-    const stmts = [
-      "Task[] heap = new Task[" + (tasks.length + 1) + "];",
-      "int size = 0;",
-      ...tasks.map(t => 'enqueue(heap, ++size, new Task("' + t.name + '", ' + t.priority + "));"),
-      "while (size > 0) {",
-      "    Task next = dequeue(heap, size--);",
-      '    System.out.println("Served: " + next.name + " (" + next.priority + ")");',
-      "}",
-    ];
-    return javaLesson(rows, stmts);
-  }
-  const getMethod = max ? "getMax" : "getMin";
-  const extractMethod = max ? "extractMax" : "extractMin";
+  const clsName = max ? "MaxHeap" : "MinHeap";
+  const getMethod = max ? "getMaximum_getMax_peek" : "getMinimum_getMin_peek";
+  const insertMethod = max ? "maxHeapInsert_insert" : "minHeapInsert_insert";
+  const keyMethod = max ? "heapIncreaseKey_increaseKey" : "heapDecreaseKey_decreaseKey";
+  const extractMethod = max ? "heapExtractMax_extractMax_deleteMax" : "heapExtractMin_extractMin_deleteMin";
   const buildMethod = max ? "buildMaxHeap" : "buildMinHeap";
-  const keyMethod = max ? "increaseKey" : "decreaseKey";
-  const seed = mode === "outplace" ? input : [0, ...input, ...(mode === "insert" ? [0] : [])];
-  const call = {
-    insert: "insert(heap, " + (input.length + 1) + ", " + key + ");",
-    getExtreme: "System.out.println(" + getMethod + "(heap, " + input.length + "));",
-    extract: "System.out.println(" + extractMethod + "(heap, " + input.length + "));",
-    changeKey: keyMethod + "(heap, " + input.length + ", " + (extra.index ?? 1) + ", " + key + ");",
-    build: buildMethod + "(heap, " + input.length + ");",
-    inplace: "heapSortInPlace(heap, " + input.length + ");",
-    outplace: "heap = heapSortOutOfPlace(heap);",
+
+  if (mode === "pq") {
+    const pqEnq = max ? "maxHeapInsert_enqueue" : "minHeapInsert_enqueue";
+    const pqDeq = max ? "heapExtractMax_dequeue" : "heapExtractMin_dequeue";
+    const tasks = extra.tasks ?? [];
+    const body = rows.map(([, line]) => line ? "        " + line : "").join("\n");
+    return [
+      "public class Main {",
+      "    static class HeapPriorityQueue {",
+      "        private Task[] heap;",
+      "        private int size;",
+      "        public HeapPriorityQueue(int capacity) { this.heap = new Task[capacity + 1]; this.size = 0; }",
+      "",
+      body,
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        HeapPriorityQueue pq = new HeapPriorityQueue(" + Math.max(10, tasks.length) + ");",
+      ...tasks.map(t => '        pq.' + pqEnq + '("' + t.name + '", ' + t.priority + ");"),
+      "        for (int i = 0; i < " + tasks.length + "; i++) {",
+      "            HeapPriorityQueue.Task next = pq." + pqDeq + "();",
+      '            System.out.println("Served: " + next.name + " (" + next.priority + ")");',
+      "        }",
+      "    }",
+      "}",
+      "",
+    ].join("\n");
+  }
+
+  if (mode === "build" || mode === "inplace") {
+    const seed = [0, ...input];
+    const call = mode === "build" ? buildMethod + "(arr, " + input.length + ");" : "heapSort_inPlace(arr, " + input.length + ");";
+    return javaLesson(rows, [
+      "int[] arr = {" + seed.join(", ") + "};",
+      call,
+      'for (int i = 1; i < arr.length; i++) System.out.print(arr[i] + " ");',
+      "System.out.println();",
+    ]);
+  }
+
+  const body = rows.map(([, line]) => line ? "        " + line : "").join("\n");
+  if (mode === "outplace") {
+    return [
+      "public class Main {",
+      "    static class " + clsName + " {",
+      body,
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        int[] input = {" + input.join(", ") + "};",
+      "        int[] sorted = " + clsName + ".heapSort_outOfPlace(input);",
+      '        for (int x : sorted) System.out.print(x + " ");',
+      "        System.out.println();",
+      "    }",
+      "}",
+      "",
+    ].join("\n");
+  }
+
+  const cap = Math.max(10, input.length + 2);
+  const op = {
+    insert: ["        mh." + insertMethod + "(" + key + ");", "        mh.printHeap();"],
+    getExtreme: ["        System.out.println(mh." + getMethod + "());"],
+    extract: ["        System.out.println(mh." + extractMethod + "());", "        mh.printHeap();"],
+    changeKey: ["        mh." + keyMethod + "(" + (extra.index ?? 1) + ", " + key + ");", "        mh.printHeap();"],
   }[mode];
-  const end = mode === "extract" ? String(input.length) : "heap.length";
-  return javaLesson(rows, [
-    "int[] heap = {" + seed.join(", ") + "};",
-    call,
-    ...(mode === "getExtreme" ? [] : ["for (int i = " + (mode === "outplace" ? 0 : 1) + "; i < " + end + "; i++) System.out.print(heap[i] + \" \");"]),
-    "System.out.println();",
-  ]);
+  const insRows = heapMethods("insert", max);
+  const insEnd = insRows.findIndex(([, l]) => l === "");
+  const insSwapIdx = insRows.findIndex(([, l]) => l.startsWith("private static void swap"));
+  const helperRows = mode === "insert" ? []
+    : mode === "changeKey" ? insRows.slice(0, insEnd)
+    : mode === "extract" ? insRows.slice(0, insSwapIdx)
+    : insRows;
+
+  return [
+    "public class Main {",
+    "    static class " + clsName + " {",
+    "        private int[] heap;",
+    "        private int size;",
+    "        public " + clsName + "(int capacity) { this.heap = new int[capacity + 1]; this.size = 0; }",
+    "",
+    ...rows.map(([, l]) => l ? "        " + l : ""),
+    ...(helperRows.length ? ["", ...helperRows.map(([, l]) => l ? "        " + l : "")] : []),
+    "",
+    "        public void printHeap() {",
+    '            System.out.print("[ ");',
+    '            for (int i = 1; i <= size; i++) System.out.print(heap[i] + " ");',
+    '            System.out.println("]");',
+    "        }",
+    "    }",
+    "",
+    "    public static void main(String[] args) {",
+    "        " + clsName + " mh = new " + clsName + "(" + cap + ");",
+    "        int[] initial = {" + input.join(", ") + "};",
+    "        for (int val : initial) mh." + insertMethod + "(val);",
+    ...op,
+    "    }",
+    "}",
+    "",
+  ].join("\n");
 }
 
 "use strict";
@@ -1909,16 +2110,12 @@ function graphMethods(mode) {
   const matrix = `static void addEdge(int[][] matrix, int src, int dest, int weight, boolean directed) {
 write|    matrix[src][dest] = weight;
 mirror|    if (!directed) matrix[dest][src] = weight;
-}
-
-static boolean hasEdge(int[][] matrix, int src, int dest) {
-    return matrix[src][dest] != 0;
 }`;
   const incidence = `static void addEdge(int[][] incMatrix, int edgeIdx, int src, int dest, int weight, boolean directed) {
 incSrc|    incMatrix[edgeIdx][src] = weight;
 incDest|    incMatrix[edgeIdx][dest] = directed ? -weight : weight;
 }`;
-  const list = `static class Edge {
+  const models = `static class Edge {
     int src, dest, weight;
     Edge next;
     Edge(int src, int dest, int weight) {
@@ -1932,9 +2129,8 @@ static class GraphNode {
     int id, parent = -1, startTime, endTime;
     boolean visited;
     Edge head, tail;
-}
-
-static void append(GraphNode node, int dest, int weight) {
+}`;
+  const listOps = `static void append(GraphNode node, int dest, int weight) {
 make|    Edge edge = new Edge(node.id, dest, weight);
 head|    if (node.head == null) node.head = edge;
 link|    else node.tail.next = edge;
@@ -1947,7 +2143,7 @@ back|    if (!directed) append(nodes[dest], src, weight);
 }`;
   if (mode === "matrix") return lessonRows(matrix);
   if (mode === "incidence") return lessonRows(incidence);
-  if (mode === "list") return lessonRows(list);
+  if (mode === "list") return lessonRows([models, listOps].join("\n\n"));
   const fifo = mode === "bfs", recursive = mode === "dfs";
   const name = fifo ? "bfs" : recursive ? "dfs" : "dfsStack";
   const traverse = `static void traverse(GraphNode[] nodes, int startVertex) {
@@ -1990,7 +2186,7 @@ add|                ${fifo ? "queue[rear++]" : "stack[top++]"} = e.dest;
         }
     }
 }`;
-  return lessonRows([traverse, method, list].join("\n\n"));
+  return lessonRows([traverse, method, models].join("\n\n"));
 }
 
 function runGraph(mode, graph) {
@@ -2148,7 +2344,11 @@ function graphProgram(mode, graph, rows) {
     '    System.out.println("null");',
     "}",
   ] : ["traverse(nodes, " + graph.startVertex + ");", "System.out.println();"];
-  return javaLesson(rows, [...setup, ...calls, ...print]);
+  const listRows = graphMethods("list");
+  const appendIdx = listRows.findIndex(([, l]) => l.startsWith("static void append"));
+  const exportRows = (matrix || inc || mode === "list") ? rows
+    : [...rows, [null, ""], ...listRows.slice(appendIdx)];
+  return javaLesson(exportRows, [...setup, ...calls, ...print]);
 }
 
 "use strict";
