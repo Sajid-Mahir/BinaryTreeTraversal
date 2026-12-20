@@ -238,9 +238,13 @@ dialog li + li { margin-top: 8px; }
 .side-card table { width: 100%; border-collapse: collapse; font: 500 12px var(--mono); }
 .side-card th, .side-card td { padding: 4px 6px; text-align: center; border: 1px solid var(--border); }
 .side-card th { background: #edf8fa; color: var(--muted); font-weight: 700; }
+.side-card th.th-active { background: #c6f2f9; color: #004e5e; }
 .side-card td.visited-true { background: #d8f6fb; color: #00586a; font-weight: 700; }
 .side-card td.cell-current { background: #006577; color: #fff; font-weight: 700; }
 .side-card td.cell-target { background: #fff3d6; color: #7a4700; font-weight: 700; }
+.side-metrics { display: flex; flex-wrap: wrap; gap: 6px; font: 600 11px var(--mono); color: #00586a; }
+.side-metric { padding: 3px 8px; border-radius: 999px; background: #edf8fa; border: 1px solid var(--border); }
+.side-metric strong { color: var(--ink); }
 .side-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .side-chip { padding: 4px 8px; border-radius: 6px; border: 1px solid #aee1eb; background: #e6f9fc; color: #00586a; font: 700 12px var(--mono); }
 .side-chip.head { background: #006577; border-color: #006577; color: #fff; }
@@ -249,6 +253,8 @@ dialog li + li { margin-top: 8px; }
 .side-list-row.active { background: #dff8fc; border-color: #91d3df; font-weight: 700; }
 .side-list-row .edge-pill { display: inline-block; padding: 1px 6px; margin-inline: 2px; border-radius: 4px; background: #f1fafc; border: 1px solid var(--border); }
 .side-list-row .edge-pill.target { background: #fff3d6; border-color: #d99b26; color: #7a4700; }
+.side-list-row .edge-pill.new-head { background: #006577; border-color: #006577; color: #fff; }
+.self-loop { fill: none; }
 .tree-edge { stroke: #0a8754; stroke-width: 5; }
 .dfs-time { font: 700 14px var(--mono); fill: #a12626; paint-order: stroke; stroke: #fff; stroke-width: 4px; text-anchor: middle; dominant-baseline: central; }
 .inc-edge-id { font: 700 14px var(--mono); fill: #b42318; paint-order: stroke; stroke: #fff; stroke-width: 4px; text-anchor: middle; dominant-baseline: central; }
@@ -256,7 +262,23 @@ dialog li + li { margin-top: 8px; }
 .algo-data:empty, .algo-result:empty { display: none; }
 .algo-data table { border-collapse: collapse; }
 .algo-data th, .algo-data td { padding: 3px 8px; text-align: center; border: 1px solid var(--border); }
-.matrix-active, .sorted-cell { background: #c6f2f9; font-weight: 700; }
+.matrix-active { background: #c6f2f9; font-weight: 700; }
+.array-cell.sorted-cell, .heap-array-panel .array-cell.sorted-cell, .heap-output-panel .array-cell.sorted-cell { border-color: #2e9e66; background: #e8f8ef; color: #125836; font-weight: 700; }
+.array-cell.sorted-cell small { background: #1e7e4f; color: #fff; }
+.array-cell.sorted-cell .task-tag { color: #1e7e4f; font-weight: 700; }
+.heap-divider { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding-inline: 5px; margin-inline: 2px; color: #1e7e4f; font: 700 10px var(--mono); letter-spacing: .3px; }
+.heap-divider-bar { width: 4px; flex: 1; min-height: 44px; border-radius: 999px; background: #1e7e4f; }
+.heap-badge.sorted-badge { background: #e3f7ec; border-color: #79cfa2; color: #125836; }
+.edge.sorted-edge { stroke: #9ccdb4; stroke-width: 2.5; stroke-dasharray: 5 5; opacity: .55; }
+.tree-node.sorted-node circle { fill: #e8f8ef; stroke: #2e9e66; stroke-dasharray: 4 3; opacity: .78; }
+.tree-node.sorted-node text { fill: #125836; opacity: .82; }
+.heap-output-panel { padding: 13px 16px; border-top: 2px solid #2e9e66; background: #f2fbf6; }
+.heap-output-panel .heap-array-header h3 { color: #125836; }
+.heap-output-panel .array-cell { min-width: 58px; border-width: 1.5px; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px #0737420d; }
+.heap-output-panel .array-cell small { padding: 4px 7px; font-size: 11px; font-weight: 700; }
+.heap-output-panel .array-cell strong { padding: 8px 10px; font-size: 18px; font-weight: 700; }
+.heap-output-panel .array-cell.empty-output-cell { border-style: dashed; border-color: #93cbb0; background: #f8fdf9; color: #6c9681; }
+.heap-output-panel .array-cell.empty-output-cell small { background: #e6f4ec; color: #4d7c66; }
 .algo-result { padding: 9px 14px; font-weight: 700; border-top: 1px solid var(--border); }
 #algo-progress { margin-left: auto; font: 600 13px var(--mono); }
 #algo-current-code { font: 600 13px var(--mono); overflow-x: auto; margin-top: 6px; }
@@ -546,17 +568,19 @@ dialog li + li { margin-top: 8px; }
             <div class="algo-fields" id="graph-fields" hidden>
               <label>Preset <select id="graph-preset">
                 <option value="default">Default (6 vertices)</option>
-                <option value="disconnected">Disconnected (2 components)</option>
+                <option value="ch7t4">Ch. 7 · Table 4 (8V undirected)</option>
+                <option value="ch7t6">Ch. 7 · Table 6 (5V directed weighted)</option>
+                <option value="ch7fig8">Ch. 7 · Fig. 8 / Table 3 (8V weighted)</option>
+                <option value="disconnected">Disconnected + isolated vertex (6V)</option>
                 <option value="ch7bfs">Ch. 7 · BFS graph (start 3)</option>
                 <option value="ch7dfs">Ch. 7 · DFS graph (start 7)</option>
-                <option value="ch7weighted">Ch. 7 · Directed weighted</option>
               </select></label>
               <label>Vertices <input type="number" id="graph-count" min="1" max="12" value="6"></label>
               <label>Direction <select id="graph-direction"><option value="undirected">Undirected</option><option value="directed">Directed</option></select></label>
               <label>Weights <select id="graph-weight"><option value="unweighted">Unweighted</option><option value="weighted">Weighted</option></select></label>
               <label id="graph-start-label" hidden>Start vertex <input type="number" id="graph-start" min="0" max="11" value="0"></label>
               <label class="algo-edges">Edges <input id="graph-input" value="0 1, 0 2, 1 3, 1 4, 2 4, 3 5" aria-describedby="graph-input-hint"></label>
-              <p id="graph-input-hint" class="hint">List source and destination pairs separated by commas. Add a third number for each weighted edge.</p>
+              <p id="graph-input-hint" class="hint">List source and destination pairs separated by commas (self-loops like <code>0 0</code> are allowed). Add a third number for each weighted edge.</p>
             </div>
             <div class="algo-actions"><button class="button primary" type="submit">Set input</button><button class="button" type="button" id="algo-example">Load example</button></div>
             <p class="error" id="algo-error" role="alert" hidden></p>
@@ -579,6 +603,7 @@ dialog li + li { margin-top: 8px; }
             </div>
             <div class="algo-side-panel" id="algo-side-panel" hidden aria-label="Live auxiliary data structures"></div>
           </div>
+          <div class="heap-output-panel" id="heap-output-panel" hidden aria-label="Out-of-place sorted output array"></div>
           <div class="algo-data" id="algo-data" tabindex="0" aria-label="Array or graph output"></div>
           <p class="algo-result" id="algo-result" role="status"></p>
         </section>
@@ -595,14 +620,14 @@ dialog li + li { margin-top: 8px; }
       <h2>Chapter 6 · Heap notes</h2>
       <details open><summary>Complete tree, array, and heap order</summary><p>Index 0 is unused. At index <code>i</code>, <code>parent(i) = i / 2</code>, <code>leftChild(i) = 2 * i</code>, and <code>rightChild(i) = 2 * i + 1</code>. Each parent is at least as large as its children in a <code>MaxHeap</code>, and at most as large in a <code>MinHeap</code>. <code>getMaximum_getMax_peek()</code> / <code>getMinimum_getMin_peek()</code> reads index 1 in O(1) time.</p></details>
       <details><summary>Recursive swim, sink, increase/decrease key, and build heap</summary><p><code>maxHeapInsert_insert(key)</code> increments <code>size</code>, appends a placeholder (<code>Integer.MIN_VALUE</code> / <code>-∞</code> for Max-Heap, <code>Integer.MAX_VALUE</code> / <code>+∞</code> for Min-Heap), and calls <code>heapIncreaseKey_increaseKey</code> / <code>heapDecreaseKey_decreaseKey</code>, which invokes recursive <code>swim_heapifyUp(i)</code>. <code>heapExtractMax_extractMax_deleteMax()</code> / <code>heapExtractMin_extractMin_deleteMin()</code> moves <code>heap[size]</code> to index 1, decrements <code>size</code>, and calls recursive <code>maxHeapify_sink</code> / <code>minHeapify_sink</code>. Bottom-up <code>buildMaxHeap</code> / <code>buildMinHeap</code> starts at <code>n / 2</code> on an unsorted array and costs O(n).</p></details>
-      <details><summary>Heapsort (In-Place vs. Out-of-Place)</summary><p><code>heapSort_inPlace</code> uses O(1) extra space: a Max-Heap moves the largest elements to the end for <strong>ascending</strong> order, whereas a Min-Heap moves the smallest elements to the end for <strong>descending</strong> order. <code>heapSort_outOfPlace</code> uses O(n) extra space to preserve the original 0-indexed input array and returns a new sorted array.</p></details>
+      <details><summary>Heapsort (In-Place vs. Out-of-Place)</summary><p>Both sorts start from a <strong>pre-built valid heap</strong> (built beforehand with <code>buildMaxHeap</code> / <code>buildMinHeap</code>). <code>heapSort_inPlace</code> uses O(1) extra space: inside the <em>same</em> array, a moving <code>|</code> boundary separates the shrinking active heap <code>[1..heapSize]</code> from the green sorted tail <code>[heapSize+1..n]</code>. A Max-Heap sorts <strong>ascending</strong>; a Min-Heap sorts <strong>descending</strong>. <code>heapSort_outOfPlace</code> uses O(n) extra space, repeatedly extracting the root into a separate <code>sorted[]</code> output array (Max-Heap fills right-to-left, Min-Heap fills left-to-right, both producing <strong>ascending</strong> order).</p></details>
       <details><summary>Priority Queue via Heap</summary><p>A standard queue serves items FIFO (First In, First Out). A <strong>Priority Queue</strong> (<code>HeapPriorityQueue</code>) serves the highest-priority (Max-Heap) or lowest-priority (Min-Heap) <code>Task</code> next. It supports O(1) <code>getMaximum_getHighestPriority_peek()</code>, O(log n) <code>maxHeapInsert_enqueue()</code> via <code>swim_heapifyUp</code>, O(log n) <code>heapExtractMax_dequeue()</code> via <code>maxHeapify_sink</code>, and O(log n) <code>heapIncreaseKey_increasePriority()</code>.</p></details>
     </section>
     <section class="panel lesson" id="graph-notes" hidden>
       <h2>Chapter 7 · Graph notes</h2>
-      <details open><summary>Vertices, edges, and graph types</summary><p>Vertices represent entities; edges connect them. Directed edges have a source and destination, and weighted edges store a value such as distance or cost. Degree counts incident edges; in a directed graph, each vertex has both an in-degree and an out-degree. A path follows edges, a cycle returns to its start, and a disconnected graph has multiple components.</p></details>
-      <details><summary>Adjacency Matrix, Adjacency List, and Incidence Matrix</summary><p><strong>Adjacency Matrix</strong> uses V² cells with O(1) edge lookup (best for dense graphs). <strong>Adjacency List</strong> stores outgoing <code>Edge</code> nodes per vertex in O(V + E) space (best for sparse graphs). <strong>Incidence Matrix</strong> uses an M × N grid where rows are edges (0..M−1) and columns are vertices (0..N−1), storing +w at the source and +w (undirected) or −w (directed) at the destination in O(V × E) space.</p></details>
-      <details><summary>BFS, Recursive DFS (with start/end times), and Stack DFS</summary><p>BFS uses a FIFO <strong>Queue</strong>, <strong>Visited[]</strong>, and <strong>Parent[]</strong> arrays to explore layer by layer. Recursive DFS uses the <strong>Call Stack</strong> and tracks discovery/finish timestamps (<code>startTime / endTime</code>). Iterative DFS uses an explicit <strong>Stack</strong>. Both restart from unvisited vertices to cover disconnected components or directed sinks in O(V + E) time with adjacency lists (vs. O(V²) with a matrix).</p></details>
+      <details open><summary>Vertices, edges, and graph types (§7.2)</summary><p>A graph <code>G = (V, E)</code> connects vertices without a single root. Directed edges distinguish <code>(a, b)</code> from <code>(b, a)</code>; each vertex has an <strong>in-degree</strong> (column sum in a matrix) and <strong>out-degree</strong> (row sum). A path follows arrow directions, disconnected graphs split into components, and an isolated vertex (degree 0) still takes a row/column in a matrix and a <code>null</code> slot in an adjacency list.</p></details>
+      <details><summary>Matrix vs. List &amp; Edge Cases (§7.3)</summary><p><strong>Adjacency Matrix</strong> uses <code>O(V²)</code> space with <code>O(1)</code> edge lookup (best for dense graphs). In an undirected matrix, non-zero entries equal <code>2|E|</code> (handshaking check — self-loops sit on the diagonal once, not twice). <strong>Note:</strong> storing <code>0</code> for "no edge" conflicts with zero-weight or negative-weight edges (use <code>Integer[][]</code> with <code>null</code> or a sentinel instead).</p><p><strong>Adjacency List</strong> uses <code>O(V + E)</code> space (best for sparse graphs) with <strong>O(1) prepend at head</strong> (<code>newEdge.next = head; head = newEdge;</code>). Unweighted lists use <code>AdjNode</code>; weighted lists use a dedicated <code>Edge(src, dest, weight, next)</code> class attached to a traversal-ready <code>GraphNode</code>. Guard undirected insertion with <code>if (!isDirected &amp;&amp; src != dest)</code> so self-loops are not inserted twice. <em>Textbook erratum (p. 126):</em> under Adjacency List space complexity, the text says "adjacency matrix" where it means "adjacency list".</p></details>
+      <details><summary>Traversal-Ready Nodes, BFS, and DFS (§7.4)</summary><p>Adding <code>boolean visited</code> directly to <code>GraphNode</code> keeps cycle checks <code>O(1)</code>, giving <code>O(V + E)</code> traversal on adjacency lists (vs. <code>O(V²)</code> on matrices or with a list-based visited scan). Always call <code>resetTraversalState()</code> before running a second traversal. BFS uses a FIFO <strong>Queue</strong>, <strong>Visited[]</strong>, and <strong>Parent[]</strong>; recursive DFS uses the <strong>Call Stack</strong> and records <code>startTime / endTime</code> (<code>d / f</code>); iterative DFS uses an explicit <strong>Stack</strong>. The outer loop restarts at unvisited vertices to cover disconnected components and zero-in-degree vertices.</p></details>
     </section>
   </main>
   <footer class="page-credit"><strong>Sajid Imam Mahir</strong> · Made for students using Codex, based on <a href="https://github.com/zabermd/Data-Structures-and-their-Use-in-Elementary-Algorithms/blob/main/Book%20Chapter/Chapter_5.pdf" target="_blank" rel="noopener noreferrer">Chapter 5</a> and <a href="https://github.com/zabermd/Data-Structures-and-their-Use-in-Elementary-Algorithms/blob/main/Book%20Chapter/Chapter_6.pdf" target="_blank" rel="noopener noreferrer">Chapter 6</a> and <a href="https://github.com/zabermd/Data-Structures-and-their-Use-in-Elementary-Algorithms/blob/main/Book%20Chapter/Chapter_7.pdf" target="_blank" rel="noopener noreferrer">Chapter 7</a>.</footer>
@@ -1438,8 +1463,8 @@ function heapModesFor(max) {
     extract: [max ? "Extract Max · sink" : "Extract Min · sink", max ? "Save heap[1], move heap[size] to root, decrement size, and call maxHeapify_sink." : "Save heap[1], move heap[size] to root, decrement size, and call minHeapify_sink.", "O(log n)"],
     changeKey: [max ? "Increase Key · swim" : "Decrease Key · swim", max ? "Validate and update heap[i], then recursively call swim_heapifyUp(i)." : "Validate and update heap[i], then recursively call swim_heapifyUp(i).", "O(log n)"],
     build: [max ? "Build Max-Heap" : "Build Min-Heap", "Start with an unsorted array arr[1..n] and sink each internal node from n/2 down to 1.", "O(n)"],
-    inplace: ["Heapsort (In-Place)", max ? "Build a Max-Heap, then move each max to the sorted tail (Ascending)." : "Build a Min-Heap, then move each min to the sorted tail (Descending).", "O(n log n)"],
-    outplace: ["Heapsort (Out-of-Place)", max ? "Insert into a separate MaxHeap, then extract into sorted[] from right to left (Ascending)." : "Insert into a separate MinHeap, then extract into sorted[] from left to right (Ascending).", "O(n log n)"],
+    inplace: ["Heapsort (In-Place)", max ? "Assumes a pre-built Max-Heap. Swaps root to the end, shrinks heapSize behind |, and sinks (Ascending)." : "Assumes a pre-built Min-Heap. Swaps root to the end, shrinks heapSize behind |, and sinks (Descending).", "O(n log n)"],
+    outplace: ["Heapsort (Out-of-Place)", max ? "Assumes a pre-built Max-Heap. Extracts each max into a separate sorted[] array right-to-left (Ascending)." : "Assumes a pre-built Min-Heap. Extracts each min into a separate sorted[] array left-to-right (Ascending).", "O(n log n)"],
     pq: ["Priority Queue (via Heap)", max ? "Enqueue tasks into HeapPriorityQueue and serve the highest-priority task first." : "Enqueue tasks into HeapPriorityQueue and serve the lowest-priority task first.", "O(log n) enqueue/dequeue"],
   };
 }
@@ -1571,9 +1596,9 @@ buildSink|        ${sinkMethod}(arr, i, n);
     }
 }`;
 
-  const inplaceBlock = `public static void heapSort_inPlace(int[] arr, int n) {
-sortBuild|    ${buildMethod}(arr, n);
-    int heapSize = n;
+  const inplaceBlock = `// Assumes arr[1..n] is already a valid ${clsName}
+public static void heapSort_inPlace(int[] arr, int n) {
+sortInit|    int heapSize = n;
     for (int i = n; i >= 2; i--) {
 place|        swap(arr, 1, i);
 sortDec|        heapSize--;
@@ -1581,24 +1606,16 @@ sortSink|        ${sinkMethod}(arr, 1, heapSize);
     }
 }`;
 
-  const outplaceBlock = max ? `public static int[] heapSort_outOfPlace(int[] input) {
-    int n = input.length;
-    MaxHeap mh = new MaxHeap(n);
-    for (int i = 0; i < n; i++) {
-outInsert|        mh.${insertMethod}(input[i]);
-    }
-    int[] sorted = new int[n];
+  const outplaceBlock = max ? `// Assumes mh is already a valid MaxHeap
+public static int[] heapSort_outOfPlace(MaxHeap mh, int n) {
+outInit|    int[] sorted = new int[n];
     for (int i = n - 1; i >= 0; i--) {
 result|        sorted[i] = mh.${extractMethod}();
     }
     return sorted;
-}` : `public static int[] heapSort_outOfPlace(int[] input) {
-    int n = input.length;
-    MinHeap mh = new MinHeap(n);
-    for (int i = 0; i < n; i++) {
-outInsert|        mh.${insertMethod}(input[i]);
-    }
-    int[] sorted = new int[n];
+}` : `// Assumes mh is already a valid MinHeap
+public static int[] heapSort_outOfPlace(MinHeap mh, int n) {
+outInit|    int[] sorted = new int[n];
     for (int i = 0; i < n; i++) {
 result|        sorted[i] = mh.${extractMethod}();
     }
@@ -1675,8 +1692,8 @@ private void swap(int a, int b) {
     changeKey: [swimBlock, helpersParent, swapCode],
     extract: [isEmptyMethod, extractBlock, sinkBlock, helpersChild, swapCode],
     build: [buildBlock, sinkBlock, helpersChild, swapCode],
-    inplace: [inplaceBlock, buildBlock, sinkBlock, helpersChild, swapCode],
-    outplace: [oopHeader, outplaceBlock, insertBlock, swimBlock, extractBlock, sinkBlock, helpersParent, helpersChild, swapCode],
+    inplace: [inplaceBlock, sinkBlock, helpersChild, swapCode],
+    outplace: [outplaceBlock, isEmptyMethod, extractBlock, sinkBlock, helpersChild, swapCode],
   };
   return lessonRows(sections[mode].join("\n\n"));
 }
@@ -1703,9 +1720,9 @@ function runHeap(mode, input, key, max, extra = {}) {
   const tasks = extra.tasks ?? [];
   const infLabel = max ? "-∞" : "+∞";
 
-  if (["insert", "extract", "getExtreme", "changeKey"].includes(mode) && input.some((v, index) =>
+  if (["insert", "extract", "getExtreme", "changeKey", "inplace", "outplace"].includes(mode) && input.some((v, index) =>
     index > 0 && better(v, input[Math.floor((index + 1) / 2) - 1]))) {
-    throw Error("Start with a valid " + labelKind + "-heap for this operation. Use Build " + (max ? "Max" : "Min") + "-Heap for unordered input.");
+    throw Error("Start with a valid " + labelKind + "-heap for this operation. Run Build " + (max ? "Max" : "Min") + "-Heap first for unordered input.");
   }
   if (["extract", "getExtreme", "changeKey"].includes(mode) && !input.length) {
     throw Error("Enter a nonempty heap.");
@@ -1723,7 +1740,7 @@ function runHeap(mode, input, key, max, extra = {}) {
     }
   }
 
-  const a = [null, ...(mode === "outplace" || mode === "pq" ? [] : input)];
+  const a = [null, ...(mode === "pq" ? [] : input)];
   const sorted = mode === "outplace" ? Array(input.length).fill(null) : [];
   const pqServed = [];
   let size = a.length - 1;
@@ -1837,44 +1854,52 @@ function runHeap(mode, input, key, max, extra = {}) {
     ioBox = { kind: "io-update", badge: max ? "INCREASE KEY" : "DECREASE KEY", value: a[indexArg] + " → " + key, detail: "Checking index " + indexArg };
     updateKey(indexArg, key, false);
   }
-  if (mode === "build" || mode === "inplace") {
-    if (mode === "inplace") emit("sortBuild", "First build a valid " + (max ? "Max-Heap" : "Min-Heap") + " from arr[1.." + size + "].");
+  if (mode === "build") {
     for (let i = Math.floor(size / 2); i >= 1; i--) {
       emit("buildAt", "Process internal node at index " + i + " (" + a[i] + ").", i);
       emit("buildSink", "Call " + (max ? "maxHeapify_sink" : "minHeapify_sink") + "(arr, " + i + ", " + size + ").", i);
       sinkRecursive(i);
     }
-    if (mode === "build" && !frames.length) emit("buildAt", "No internal node needs to be processed.");
-    if (mode === "inplace") {
-      for (let end = size; end > 1; end--) {
-        swap(1, end);
-        emit("place", "Swap root with arr[" + end + "] (" + a[end] + " moved to sorted slot).", 1, end);
-        size--;
-        emit("sortDec", "Decrement active heapSize to " + size + ".", 1, end);
-        emit("sortSink", "Call " + (max ? "maxHeapify_sink" : "minHeapify_sink") + "(arr, 1, " + size + ").", 1);
-        sinkRecursive(1);
-      }
-      if (!frames.length) emit("sortBuild", "An array with zero or one key is already sorted.");
+    if (!frames.length) emit("buildAt", "No internal node needs to be processed.");
+  }
+  if (mode === "inplace") {
+    const totalN = size;
+    ioBox = { kind: "io-read", badge: "IN-PLACE SORT", value: "heapSize = " + size, detail: totalN ? "Active heap [1.." + size + "] | Sorted tail empty" : "Empty array" };
+    emit("sortInit", "Assume arr[1.." + size + "] is already a valid " + (max ? "Max-Heap" : "Min-Heap") + ". Set heapSize = " + size + ".");
+    for (let end = size; end > 1; end--) {
+      swap(1, end);
+      ioBox = { kind: "io-update", badge: "SWAP ROOT → END", value: a[end] + " → [" + end + "]", detail: "Swapped extreme " + a[end] + " to position " + end };
+      emit("place", "Swap root with arr[" + end + "] (" + a[end] + " placed at end).", 1, end);
+      size--;
+      ioBox = { kind: "io-remove", badge: "HEAP SHRUNK", value: "heapSize = " + size, detail: "Sorted tail locked: [" + (size + 1) + ".." + totalN + "]" };
+      emit("sortDec", "Decrement heapSize to " + size + ". arr[" + end + "] is now outside the active heap.", 1, end);
+      emit("sortSink", "Call " + (max ? "maxHeapify_sink" : "minHeapify_sink") + "(arr, 1, " + size + ").", 1);
+      sinkRecursive(1);
+    }
+    if (totalN >= 1) {
+      ioBox = { kind: "io-add", badge: "SORTED ✓", value: max ? "Ascending" : "Descending", detail: totalN > 1 ? "Active heap down to 1 · entire array sorted in-place" : "Single element is already sorted" };
+      emit("sortInit", "In-place sort complete: [" + a.slice(1).join(", ") + "].");
     }
   }
   if (mode === "outplace") {
-    input.forEach(val => {
-      emit("outInsert", "Insert " + val + " into separate " + (max ? "MaxHeap" : "MinHeap") + ".");
-      insert(val);
-    });
-    ioBox = null;
+    const totalN = input.length;
+    ioBox = { kind: "io-read", badge: "OUT-OF-PLACE", value: "sorted[0.." + Math.max(0, totalN - 1) + "]", detail: totalN ? "Extracting roots into separate sorted[] array" : "Empty input" };
+    emit("outInit", "Allocate separate sorted[" + totalN + "] array (O(n) extra space).");
     if (max) {
-      for (let i = input.length - 1; i >= 0; i--) {
-        sorted[i] = extract();
-        emit("result", "Store " + sorted[i] + " in sorted[" + i + "] (ascending).", null, null, { outputIndex: i });
+      for (let i = totalN - 1; i >= 0; i--) {
+        const val = extract();
+        sorted[i] = val;
+        ioBox = { kind: "io-add", badge: "STORED", value: "sorted[" + i + "] = " + val, detail: "Filled right-to-left (Max-Heap → Ascending)" };
+        emit("result", "Store " + val + " in sorted[" + i + "] (ascending).", null, null, { outputIndex: i });
       }
     } else {
-      for (let i = 0; i < input.length; i++) {
-        sorted[i] = extract();
-        emit("result", "Store " + sorted[i] + " in sorted[" + i + "] (ascending).", null, null, { outputIndex: i });
+      for (let i = 0; i < totalN; i++) {
+        const val = extract();
+        sorted[i] = val;
+        ioBox = { kind: "io-add", badge: "STORED", value: "sorted[" + i + "] = " + val, detail: "Filled left-to-right (Min-Heap → Ascending)" };
+        emit("result", "Store " + val + " in sorted[" + i + "] (ascending).", null, null, { outputIndex: i });
       }
     }
-    if (!frames.length) emit("result", "An empty input produces an empty result.");
   }
   if (mode === "pq") {
     function pqSwimRec(i) {
@@ -2001,17 +2026,27 @@ function heapProgram(mode, input, key, rows, max = true, extra = {}) {
     ]);
   }
 
-  const body = rows.map(([, line]) => line ? "        " + line : "").join("\n");
   if (mode === "outplace") {
+    const insRows = heapMethods("insert", max);
+    const insSwapIdx = insRows.findIndex(([, l]) => l.startsWith("private static void swap"));
+    const populateHelpers = insRows.slice(0, insSwapIdx);
     return [
       "public class Main {",
       "    static class " + clsName + " {",
-      body,
+      "        private int[] heap;",
+      "        private int size;",
+      "        public " + clsName + "(int capacity) { this.heap = new int[capacity + 1]; this.size = 0; }",
+      "",
+      ...rows.map(([, l]) => l ? "        " + l : ""),
+      "",
+      ...populateHelpers.map(([, l]) => l ? "        " + l : ""),
       "    }",
       "",
       "    public static void main(String[] args) {",
       "        int[] input = {" + input.join(", ") + "};",
-      "        int[] sorted = " + clsName + ".heapSort_outOfPlace(input);",
+      "        " + clsName + " mh = new " + clsName + "(Math.max(1, input.length));",
+      "        for (int val : input) mh." + insertMethod + "(val);",
+      "        int[] sorted = " + clsName + ".heapSort_outOfPlace(mh, input.length);",
       '        for (int x : sorted) System.out.print(x + " ");',
       "        System.out.println();",
       "    }",
@@ -2067,17 +2102,19 @@ function heapProgram(mode, input, key, rows, max = true, extra = {}) {
 
 const graphPresets = {
   default: { count: 6, directed: "undirected", weighted: "unweighted", start: 0, edges: "0 1, 0 2, 1 3, 1 4, 2 4, 3 5" },
-  disconnected: { count: 5, directed: "undirected", weighted: "unweighted", start: 0, edges: "0 1, 1 2, 0 2, 3 4" },
-  ch7bfs: { count: 8, directed: "undirected", weighted: "unweighted", start: 3, edges: "3 0, 3 1, 3 7, 1 6, 7 4, 6 2, 6 5, 6 4, 2 5" },
-  ch7dfs: { count: 8, directed: "undirected", weighted: "unweighted", start: 7, edges: "7 3, 7 4, 7 6, 7 5, 4 0, 0 1, 0 2, 1 2, 2 5" },
-  ch7weighted: { count: 8, directed: "directed", weighted: "weighted", start: 0, edges: "0 1 5, 1 2 1, 1 3 3, 2 3 2, 2 4 9, 2 6 7, 2 7 2, 4 3 5, 5 6 4" },
+  ch7t4: { count: 8, directed: "undirected", weighted: "unweighted", start: 0, edges: "0 1, 0 2, 1 2, 1 3, 2 3, 2 4, 2 6, 2 7, 3 4, 4 7, 5 6" },
+  ch7t6: { count: 5, directed: "directed", weighted: "weighted", start: 0, edges: "0 1 4, 0 2 6, 1 0 2, 1 2 1, 1 3 9, 2 1 2, 3 2 3, 3 4 6, 4 0 1, 4 2 5" },
+  ch7fig8: { count: 8, directed: "directed", weighted: "weighted", start: 0, edges: "0 1 5, 1 2 1, 1 3 3, 2 3 2, 2 4 9, 2 6 7, 2 7 2, 4 3 5, 5 6 4" },
+  disconnected: { count: 6, directed: "undirected", weighted: "unweighted", start: 0, edges: "0 1, 1 2, 0 2, 3 4" },
+  ch7bfs: { count: 8, directed: "undirected", weighted: "unweighted", start: 3, edges: "2 4, 2 5, 6 7, 6 5, 6 2, 6 4, 7 4, 1 6, 3 7, 3 1, 3 0" },
+  ch7dfs: { count: 8, directed: "undirected", weighted: "unweighted", start: 7, edges: "2 5, 1 2, 0 2, 0 1, 4 0, 7 5, 7 6, 7 4, 7 3" },
 };
 
 const graphModes = {
-  matrix: ["Adjacency matrix", "Store an edge weight (or 1) at row source, column destination. 0 means no edge.", "O(V²) storage"],
-  list: ["Adjacency list", "Link each vertex to its outgoing Edge objects (src, dest, weight).", "O(V + E) storage"],
+  matrix: ["Adjacency matrix", "N × N 2D array: store 1 (or weight) at [src][dest]. 0 means no edge.", "O(V²) storage"],
+  list: ["Adjacency list", "O(1) prepend at head. Unweighted uses AdjNode; weighted uses Edge + traversal-ready GraphNode.", "O(V + E) storage"],
   incidence: ["Incidence matrix", "M × N matrix: rows are edges (0..M-1) and columns are vertices (0..N-1). Directed uses +w at src and -w at dest.", "O(V × E) storage"],
-  bfs: ["BFS · queue", "Explore layer by layer with a FIFO queue, Visited[], and Parent[] arrays.", "O(V + E)"],
+  bfs: ["BFS · queue", "Explore layer by layer with a FIFO queue, visited, and parent tracking.", "O(V + E)"],
   dfs: ["DFS · recursion", "Follow one branch recursively on the Call Stack and record discovery/finish times.", "O(V + E)"],
   stack: ["DFS · stack", "Push neighbors onto an explicit Stack and pop the last one pushed.", "O(V + E)"],
 };
@@ -2094,8 +2131,8 @@ function graphInput(count, source, directed, weighted, startVertex = 0) {
       throw Error(weighted ? "Enter each edge as source destination weight." : "Enter each edge as source destination.");
     }
     const [from, to, weight = 1] = tokens.map(Number);
-    if (from < 0 || to < 0 || from >= count || to >= count || from === to) {
-      throw Error("Use two different vertex IDs between 0 and " + (count - 1) + ".");
+    if (from < 0 || to < 0 || from >= count || to >= count) {
+      throw Error("Use vertex IDs between 0 and " + (count - 1) + ".");
     }
     if (weight < -2147483648 || weight > 2147483647) throw Error("A weight must fit in a Java int.");
     const id = (directed ? [from, to] : [Math.min(from, to), Math.max(from, to)]).join("-");
@@ -2106,51 +2143,127 @@ function graphInput(count, source, directed, weighted, startVertex = 0) {
   return { count, edges, directed, weighted, startVertex };
 }
 
-function graphMethods(mode) {
-  const matrix = `static void addEdge(int[][] matrix, int src, int dest, int weight, boolean directed) {
-write|    matrix[src][dest] = weight;
-mirror|    if (!directed) matrix[dest][src] = weight;
+function graphMethods(mode, graph = { directed: false, weighted: false }) {
+  const { weighted } = graph;
+  const valExpr = weighted ? "weight" : "1";
+  const matrix = `private int[][] matrix;
+private int numVertices;
+private boolean isDirected;
+
+public AdjacencyMatrixGraph(int numVertices, boolean isDirected) {
+    this.numVertices = numVertices;
+    this.isDirected = isDirected;
+init|    this.matrix = new int[numVertices][numVertices]; // All 0
+}
+
+public void addEdge(int src, int dest${weighted ? ", int weight" : ""}) {
+write|    matrix[src][dest] = ${valExpr};
+mirror|    if (!isDirected) matrix[dest][src] = ${valExpr};
 }`;
-  const incidence = `static void addEdge(int[][] incMatrix, int edgeIdx, int src, int dest, int weight, boolean directed) {
+  const incidence = `public IncidenceMatrixGraph(int numEdges, int numVertices) {
+init|    this.incMatrix = new int[numEdges][numVertices]; // All 0
+}
+
+static void addEdge(int[][] incMatrix, int edgeIdx, int src, int dest, int weight, boolean isDirected) {
 incSrc|    incMatrix[edgeIdx][src] = weight;
-incDest|    incMatrix[edgeIdx][dest] = directed ? -weight : weight;
+incDest|    incMatrix[edgeIdx][dest] = isDirected ? -weight : weight;
 }`;
-  const models = `static class Edge {
+  const unweightedList = `class AdjNode {
+    int vertex;
+    AdjNode next;
+    AdjNode(int vertex) { this.vertex = vertex; }
+}
+
+private AdjNode[] adjList;
+private boolean isDirected;
+
+public UnweightedAdjListGraph(int numVertices, boolean isDirected) {
+    this.isDirected = isDirected;
+init|    this.adjList = new AdjNode[numVertices]; // All null
+}
+
+public void addEdge(int src, int dest) {
+alloc|    AdjNode node1 = new AdjNode(dest);
+link|    node1.next = adjList[src];
+head|    adjList[src] = node1; // O(1) prepend
+checkMirror|    if (!isDirected && src != dest) {
+mirrorAlloc|        AdjNode node2 = new AdjNode(src);
+mirrorLink|        node2.next = adjList[dest];
+mirrorHead|        adjList[dest] = node2;
+    }
+}`;
+  const weightedList = `class Edge {
     int src, dest, weight;
     Edge next;
     Edge(int src, int dest, int weight) {
-        this.src = src;
-        this.dest = dest;
-        this.weight = weight;
+        this.src = src; this.dest = dest; this.weight = weight;
+    }
+}
+
+class GraphNode {
+    int id, parent = -1;
+    boolean visited;
+    Edge head;
+    GraphNode(int id) { this.id = id; }
+}
+
+private GraphNode[] vertices;
+private boolean isDirected;
+
+public WeightedGraph(int numVertices, boolean isDirected) {
+    this.isDirected = isDirected;
+init|    this.vertices = new GraphNode[numVertices]; // 0..V-1 initialized
+}
+
+public void addEdge(int src, int dest, int weight) {
+alloc|    Edge e1 = new Edge(src, dest, weight);
+link|    e1.next = vertices[src].head;
+head|    vertices[src].head = e1; // O(1) prepend
+checkMirror|    if (!isDirected && src != dest) {
+mirrorAlloc|        Edge e2 = new Edge(dest, src, weight);
+mirrorLink|        e2.next = vertices[dest].head;
+mirrorHead|        vertices[dest].head = e2;
+    }
+}`;
+  if (mode === "matrix") return lessonRows(matrix);
+  if (mode === "incidence") return lessonRows(incidence);
+  if (mode === "list") return lessonRows(weighted ? weightedList : unweightedList);
+
+  const fifo = mode === "bfs", recursive = mode === "dfs";
+  const name = fifo ? "bfs" : recursive ? "dfs" : "dfsStack";
+  const models = recursive ? `static class Edge {
+    int src, dest, weight;
+    Edge next;
+    Edge(int src, int dest, int weight) {
+        this.src = src; this.dest = dest; this.weight = weight;
     }
 }
 
 static class GraphNode {
     int id, parent = -1, startTime, endTime;
     boolean visited;
-    Edge head, tail;
-}`;
-  const listOps = `static void append(GraphNode node, int dest, int weight) {
-make|    Edge edge = new Edge(node.id, dest, weight);
-head|    if (node.head == null) node.head = edge;
-link|    else node.tail.next = edge;
-tail|    node.tail = edge;
+    Edge head;
+    GraphNode(int id) { this.id = id; }
+}` : `static class Edge {
+    int src, dest, weight;
+    Edge next;
+    Edge(int src, int dest, int weight) {
+        this.src = src; this.dest = dest; this.weight = weight;
+    }
 }
 
-static void addEdge(GraphNode[] nodes, int src, int dest, int weight, boolean directed) {
-forward|    append(nodes[src], dest, weight);
-back|    if (!directed) append(nodes[dest], src, weight);
+static class GraphNode {
+    int id, parent = -1;
+    boolean visited;
+    Edge head;
+    GraphNode(int id) { this.id = id; }
 }`;
-  if (mode === "matrix") return lessonRows(matrix);
-  if (mode === "incidence") return lessonRows(incidence);
-  if (mode === "list") return lessonRows([models, listOps].join("\n\n"));
-  const fifo = mode === "bfs", recursive = mode === "dfs";
-  const name = fifo ? "bfs" : recursive ? "dfs" : "dfsStack";
-  const traverse = `static void traverse(GraphNode[] nodes, int startVertex) {
-    for (GraphNode node : nodes) {
-        node.visited = false;
-        node.parent = -1;
-    }
+  const traverse = `static void resetTraversalState(GraphNode[] nodes) {
+reset|    for (GraphNode node : nodes) { node.visited = false; node.parent = -1; }
+}
+
+static void traverse(GraphNode[] nodes, int startVertex) {
+    resetTraversalState(nodes);
     for (int offset = 0; offset < nodes.length; offset++) {
         int v = (startVertex + offset) % nodes.length;
 component|        if (!nodes[v].visited) ${name}(nodes, v);
@@ -2200,6 +2313,7 @@ function runGraph(mode, graph) {
   const treeEdges = new Set();
   const printed = [], pending = [];
   let timer = 0;
+  let edgesAdded = 0;
 
   function emit(line, message, current = null, target = null, extra = {}) {
     frames.push({
@@ -2215,39 +2329,76 @@ function runGraph(mode, graph) {
       adjacency: adjacency.map(row => row.map(e => ({ ...e }))),
       incidence: incidence.map(row => ({ ...row, cols: [...row.cols] })),
       activeIncRow: extra.activeIncRow ?? null,
+      activeRow: extra.activeRow ?? null,
+      activeCol: extra.activeCol ?? null,
+      isMirror: extra.isMirror ?? false,
+      newHeadVertex: extra.newHeadVertex ?? null,
+      edgesAdded,
     });
   }
 
-  function add(from, to, weight, mirror = false) {
-    if (mode === "list") {
-      emit(mirror ? "back" : "forward", "Append an outgoing edge from " + from + " to " + to + ".", from, to);
-      emit("make", "Allocate Edge(src=" + from + ", dest=" + to + ", weight=" + weight + ").", from, to);
+  if (mode === "matrix") {
+    emit("init", "Allocate " + graph.count + " × " + graph.count + " matrix filled with 0 (no edges yet).");
+    for (const { from, to, weight } of graph.edges) {
+      const val = graph.weighted ? weight : 1;
+      adjacency[from].unshift({ to, weight: val });
+      edgesAdded++;
+      emit("write", "Write " + val + " at matrix[" + from + "][" + to + "]" + (from === to ? " (self-loop on diagonal)." : "."), from, to, { activeRow: from, activeCol: to, isMirror: false });
+      if (!graph.directed && from !== to) {
+        adjacency[to].unshift({ to: from, weight: val });
+        emit("mirror", "Undirected graph: mirror " + val + " at matrix[" + to + "][" + from + "].", to, from, { activeRow: to, activeCol: from, isMirror: true });
+      } else {
+        emit("mirror", from === to ? "Self-loop is already on diagonal matrix[" + from + "][" + to + "]." : "Directed graph: do not mirror matrix[" + to + "][" + from + "].", from, to, { activeRow: from, activeCol: to, isMirror: false });
+      }
     }
-    const hadEdges = adjacency[from].length > 0;
-    adjacency[from].push({ to, weight });
-    if (mode === "list") {
-      emit(hadEdges ? "link" : "head", "Link the new edge into the list for vertex " + from + ".", from, to);
-      emit("tail", "Update the tail pointer of vertex " + from + ".", from, to);
+  } else if (mode === "list") {
+    emit("init", graph.weighted
+      ? "Initialize GraphNode[0.." + (graph.count - 1) + "] with visited = false and head = null."
+      : "Allocate adjList[0.." + (graph.count - 1) + "] with all head pointers = null.");
+    for (const { from, to, weight } of graph.edges) {
+      const val = graph.weighted ? weight : 1;
+      const edgeText = graph.weighted ? "Edge(" + from + ", " + to + ", " + val + ")" : "AdjNode(" + to + ")";
+      emit("alloc", "Allocate " + edgeText + ".", from, to);
+      emit("link", "Point new node's next to current head of vertex " + from + ".", from, to);
+      adjacency[from].unshift({ to, weight: val });
+      edgesAdded++;
+      emit("head", "Prepend at head of vertex " + from + " in O(1).", from, to, { newHeadVertex: from });
+      if (!graph.directed && from !== to) {
+        emit("checkMirror", "Undirected and src (" + from + ") ≠ dest (" + to + "): insert reverse edge.", to, from);
+        const revText = graph.weighted ? "Edge(" + to + ", " + from + ", " + val + ")" : "AdjNode(" + from + ")";
+        emit("mirrorAlloc", "Allocate reverse " + revText + ".", to, from);
+        emit("mirrorLink", "Point reverse node's next to current head of vertex " + to + ".", to, from);
+        adjacency[to].unshift({ to: from, weight: val });
+        emit("mirrorHead", "Prepend at head of vertex " + to + " in O(1).", to, from, { newHeadVertex: to });
+      } else {
+        emit("checkMirror", from === to
+          ? "Self-loop guard (src == dest): skip mirror to avoid duplicate entry."
+          : "Directed graph: skip reverse edge.", from, to);
+      }
     }
-    if (mode === "matrix") emit(mirror ? "mirror" : "write", "Write " + weight + " at matrix[" + from + "][" + to + "].", from, to);
-  }
-
-  if (mode === "incidence") {
+  } else if (mode === "incidence") {
+    emit("init", "Allocate " + graph.edges.length + " × " + graph.count + " incidence matrix filled with 0.");
     graph.edges.forEach(({ from, to, weight }, edgeIdx) => {
-      adjacency[from].push({ to, weight, edgeIdx });
-      if (!graph.directed) adjacency[to].push({ to: from, weight, edgeIdx });
-      const row = { edgeIdx, from, to, weight, cols: Array(graph.count).fill(0) };
+      const val = graph.weighted ? weight : 1;
+      adjacency[from].unshift({ to, weight: val, edgeIdx });
+      if (!graph.directed && from !== to) adjacency[to].unshift({ to: from, weight: val, edgeIdx });
+      edgesAdded++;
+      const row = { edgeIdx, from, to, weight: val, cols: Array(graph.count).fill(0) };
       incidence.push(row);
-      row.cols[from] = weight;
-      emit("incSrc", "Edge e" + edgeIdx + ": set source column v" + from + " = " + weight + ".", from, to, { activeIncRow: edgeIdx });
-      row.cols[to] = graph.directed ? -weight : weight;
+      row.cols[from] = val;
+      emit("incSrc", "Edge e" + edgeIdx + ": set source column v" + from + " = " + val + ".", from, to, { activeIncRow: edgeIdx });
+      row.cols[to] = graph.directed ? -val : val;
       emit("incDest", "Edge e" + edgeIdx + ": set destination column v" + to + " = " + row.cols[to] + ".", from, to, { activeIncRow: edgeIdx });
     });
   } else {
+    // Build adjacency list using O(1) prepend so traversal order matches UnweightedAdjListGraph & WeightedGraph
     for (const { from, to, weight } of graph.edges) {
-      add(from, to, weight);
-      if (!graph.directed) add(to, from, weight, true);
+      const val = graph.weighted ? weight : 1;
+      adjacency[from].unshift({ to, weight: val });
+      if (!graph.directed && from !== to) adjacency[to].unshift({ to: from, weight: val });
     }
+    edgesAdded = graph.edges.length;
+    emit("reset", "Reset visited = false and parent = -1 for all vertices before traversal.");
   }
 
   function inspect(vertex, handle) {
@@ -2310,45 +2461,130 @@ function runGraph(mode, graph) {
       if (!seen) (mode === "dfs" ? dfs : work)(start);
     }
   }
-  if (!frames.length) emit(mode === "matrix" ? "write" : mode === "incidence" ? "incSrc" : "forward", "The graph has no edges to add.");
   return {
-    rows: graphMethods(mode), frames,
+    rows: graphMethods(mode, graph), frames,
     result: representation ? graph.edges.length + " edges represented." : printed.join(" → "),
   };
 }
 
 function graphProgram(mode, graph, rows) {
-  const matrix = mode === "matrix";
-  const inc = mode === "incidence";
-  const name = matrix ? "matrix" : inc ? "incMatrix" : "nodes";
-  const setup = matrix ? ["int[][] matrix = new int[" + graph.count + "][" + graph.count + "];"]
-    : inc ? ["int[][] incMatrix = new int[" + graph.edges.length + "][" + graph.count + "];"]
-    : ["GraphNode[] nodes = new GraphNode[" + graph.count + "];", "for (int i = 0; i < nodes.length; i++) { nodes[i] = new GraphNode(); nodes[i].id = i; }"];
-  const calls = inc
-    ? graph.edges.map(({ from, to, weight }, idx) => "addEdge(" + [name, idx, from, to, weight, graph.directed].join(", ") + ");")
-    : graph.edges.map(({ from, to, weight }) => "addEdge(" + [name, from, to, weight, graph.directed].join(", ") + ");");
-  const print = matrix ? [
-    "for (int[] row : matrix) {",
-    '    for (int value : row) System.out.print(value + " ");',
-    "    System.out.println();",
-    "}",
-  ] : inc ? [
-    "for (int[] row : incMatrix) {",
-    '    for (int value : row) System.out.printf("%4d", value);',
-    "    System.out.println();",
-    "}",
-  ] : mode === "list" ? [
-    "for (int i = 0; i < nodes.length; i++) {",
-    '    System.out.print("Vertex " + i + " -> ");',
-    '    for (Edge e = nodes[i].head; e != null; e = e.next) System.out.print("[" + e.dest + ", w=" + e.weight + "] -> ");',
-    '    System.out.println("null");',
-    "}",
-  ] : ["traverse(nodes, " + graph.startVertex + ");", "System.out.println();"];
-  const listRows = graphMethods("list");
-  const appendIdx = listRows.findIndex(([, l]) => l.startsWith("static void append"));
-  const exportRows = (matrix || inc || mode === "list") ? rows
-    : [...rows, [null, ""], ...listRows.slice(appendIdx)];
-  return javaLesson(exportRows, [...setup, ...calls, ...print]);
+  const { count, edges, directed, weighted, startVertex } = graph;
+  const edgeArgs = ({ from, to, weight }) => weighted ? [from, to, weight].join(", ") : [from, to].join(", ");
+
+  if (mode === "matrix") {
+    return [
+      "public class Main {",
+      "    static class AdjacencyMatrixGraph {",
+      ...rows.map(([, l]) => l ? "        " + l : ""),
+      "",
+      "        public void printMatrix() {",
+      "            for (int i = 0; i < numVertices; i++) {",
+      '                System.out.print("v" + i + ": ");',
+      '                for (int j = 0; j < numVertices; j++) System.out.printf("%3d", matrix[i][j]);',
+      "                System.out.println();",
+      "            }",
+      "        }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        AdjacencyMatrixGraph g = new AdjacencyMatrixGraph(" + count + ", " + directed + ");",
+      ...edges.map(e => "        g.addEdge(" + edgeArgs(e) + ");"),
+      "        g.printMatrix();",
+      "    }",
+      "}",
+      "",
+    ].join("\n");
+  }
+
+  if (mode === "list") {
+    const clsName = weighted ? "WeightedGraph" : "UnweightedAdjListGraph";
+    const printBody = weighted ? [
+      "        public void printList() {",
+      "            for (int i = 0; i < vertices.length; i++) {",
+      '                System.out.print("v" + i + " -> ");',
+      '                for (Edge e = vertices[i].head; e != null; e = e.next)',
+      '                    System.out.print("<" + e.src + "," + e.dest + ",w=" + e.weight + "> -> ");',
+      '                System.out.println("null");',
+      "            }",
+      "        }",
+    ] : [
+      "        public void printList() {",
+      "            for (int i = 0; i < adjList.length; i++) {",
+      '                System.out.print(i + " -> ");',
+      '                for (AdjNode curr = adjList[i]; curr != null; curr = curr.next)',
+      '                    System.out.print(curr.vertex + " -> ");',
+      '                System.out.println("null");',
+      "            }",
+      "        }",
+    ];
+    const initLoop = weighted
+      ? ["        for (int i = 0; i < numVertices; i++) vertices[i] = new GraphNode(i);"]
+      : [];
+    const bodyLines = rows.map(([, l]) => l ? "        " + l : "");
+    if (weighted) {
+      const idx = bodyLines.findIndex(l => l.includes("this.vertices = new GraphNode"));
+      if (idx !== -1) bodyLines.splice(idx + 1, 0, "            for (int i = 0; i < numVertices; i++) vertices[i] = new GraphNode(i);");
+    }
+    return [
+      "public class Main {",
+      "    static class " + clsName + " {",
+      ...bodyLines,
+      "",
+      ...printBody,
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        " + clsName + " g = new " + clsName + "(" + count + ", " + directed + ");",
+      ...edges.map(e => "        g.addEdge(" + edgeArgs(e) + ");"),
+      "        g.printList();",
+      "    }",
+      "}",
+      "",
+    ].join("\n");
+  }
+
+  if (mode === "incidence") {
+    return [
+      "public class Main {",
+      "    static class IncidenceMatrixGraph {",
+      "        int[][] incMatrix;",
+      ...rows.map(([, l]) => l ? "        " + l : ""),
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        IncidenceMatrixGraph g = new IncidenceMatrixGraph(" + edges.length + ", " + count + ");",
+      ...edges.map(({ from, to, weight }, idx) =>
+        "        IncidenceMatrixGraph.addEdge(g.incMatrix, " + [idx, from, to, weighted ? weight : 1, directed].join(", ") + ");"),
+      "        for (int[] row : g.incMatrix) {",
+      '            for (int value : row) System.out.printf("%4d", value);',
+      "            System.out.println();",
+      "        }",
+      "    }",
+      "}",
+      "",
+    ].join("\n");
+  }
+
+  const prependHelper = [
+    [null, ""],
+    [null, "static void addEdge(GraphNode[] nodes, int src, int dest, int weight, boolean isDirected) {"],
+    [null, "    Edge e1 = new Edge(src, dest, weight);"],
+    [null, "    e1.next = nodes[src].head;"],
+    [null, "    nodes[src].head = e1;"],
+    [null, "    if (!isDirected && src != dest) {"],
+    [null, "        Edge e2 = new Edge(dest, src, weight);"],
+    [null, "        e2.next = nodes[dest].head;"],
+    [null, "        nodes[dest].head = e2;"],
+    [null, "    }"],
+    [null, "}"],
+  ];
+  const setup = [
+    "GraphNode[] nodes = new GraphNode[" + count + "];",
+    "for (int i = 0; i < nodes.length; i++) nodes[i] = new GraphNode(i);",
+  ];
+  const calls = edges.map(({ from, to, weight }) =>
+    "addEdge(nodes, " + [from, to, weighted ? weight : 1, directed].join(", ") + ");");
+  return javaLesson([...rows, ...prependHelper], [...setup, ...calls, "traverse(nodes, " + startVertex + ");", "System.out.println();"]);
 }
 
 "use strict";
@@ -3363,10 +3599,8 @@ function javaLesson(rows, statements) {
         $("pq-input").value = max
           ? "Report:20, FixBug:50, Email:10, Crash:90, Sync:35"
           : "Routine:4, Urgent:2, Critical:1, Checkup:5, FollowUp:3";
-      } else if (mode.value === "build" || mode.value === "inplace" || mode.value === "outplace") {
-        $("heap-input").value = mode.value === "build"
-          ? (max ? "4, 1, 3, 2, 16, 9, 10, 14, 8, 7" : "15, 30, 5, 7, 20, 10")
-          : "15, 30, 5, 7, 20, 10";
+      } else if (mode.value === "build") {
+        $("heap-input").value = max ? "4, 1, 3, 2, 16, 9, 10, 14, 8, 7" : "15, 30, 5, 7, 20, 10";
       } else {
         $("heap-input").value = max ? "30, 20, 15, 7, 10, 5" : "5, 7, 10, 20, 15, 30";
         if (mode.value === "changeKey") {
@@ -3469,28 +3703,33 @@ function javaLesson(rows, statements) {
     svg.append(group);
   }
   function heapDiagram(svg, frame) {
-    const largest = Math.max(1, frame.size, settings.input.length + (settings.mode === "insert" ? 1 : 0), settings.tasks?.length ?? 0);
+    const showSortedGhost = settings.mode === "inplace";
+    const totalLen = frame.array.length - 1;
+    const drawLimit = showSortedGhost ? totalLen : frame.size;
+    const largest = Math.max(1, drawLimit, settings.input.length + (settings.mode === "insert" ? 1 : 0), settings.tasks?.length ?? 0);
     const depth = Math.floor(Math.log2(largest));
     const position = i => {
       const level = Math.floor(Math.log2(i));
       const width = 2 ** level;
       return [(i - width + .5) * (620 / width), 48 + level * (305 / Math.max(depth, 1))];
     };
-    for (let i = 2; i <= frame.size; i++) {
+    for (let i = 2; i <= drawLimit; i++) {
       const [x1, y1] = position(Math.floor(i / 2));
       const [x2, y2] = position(i);
-      svg.append(svgElement("line", { class: "edge", x1, y1, x2, y2 }));
+      const isSortedEdge = showSortedGhost && i > frame.size;
+      svg.append(svgElement("line", { class: isSortedEdge ? "edge sorted-edge" : "edge", x1, y1, x2, y2 }));
     }
-    for (let i = 1; i <= frame.size; i++) {
+    for (let i = 1; i <= drawLimit; i++) {
       const [x, y] = position(i);
       const item = frame.array[i];
       const isTask = item && typeof item === "object";
       const label = isTask ? item.priority : item;
       const sub = isTask ? item.name : "";
-      node(svg, x, y, label, i === frame.current ? "current" : i === frame.target ? "target" : "",
-        Math.min(26, Math.max(17, 560 / (2 ** (depth + 1)))), sub);
+      const isSortedNode = showSortedGhost && i > frame.size;
+      const cls = i === frame.current ? "current" : i === frame.target ? "target" : isSortedNode ? "sorted-node" : "";
+      node(svg, x, y, label, cls, Math.min(26, Math.max(17, 560 / (2 ** (depth + 1)))), sub);
     }
-    if (!frame.size) svg.append(svgElement("text", { x: 310, y: 194, class: "algo-empty" }, "Empty heap"));
+    if (!drawLimit) svg.append(svgElement("text", { x: 310, y: 194, class: "algo-empty" }, "Empty heap"));
   }
   function graphDiagram(svg, frame) {
     const { count, directed, weighted } = settings.graph;
@@ -3505,9 +3744,34 @@ function javaLesson(rows, statements) {
     defs.append(arrow);
     svg.append(defs);
     frame.adjacency.forEach((row, from) => row.forEach(({ to, weight, edgeIdx }) => {
+      const [x1, y1] = positions[from];
+      if (from === to) {
+        let rxv = x1 - cx, ryv = y1 - cy;
+        const rlen = Math.hypot(rxv, ryv) || 1;
+        rxv /= rlen; ryv /= rlen;
+        if (Math.hypot(x1 - cx, y1 - cy) < 1) { rxv = 0; ryv = -1; }
+        const perpX = -ryv, perpY = rxv;
+        const sx = x1 + rxv * 20 + perpX * 12, sy = y1 + ryv * 20 + perpY * 12;
+        const ex = x1 + rxv * 22 - perpX * 13, ey = y1 + ryv * 22 - perpY * 13;
+        const c1x = x1 + rxv * 68 + perpX * 36, c1y = y1 + ryv * 68 + perpY * 36;
+        const c2x = x1 + rxv * 68 - perpX * 36, c2y = y1 + ryv * 68 - perpY * 36;
+        const active = frame.current === from && frame.target === to;
+        svg.append(svgElement("path", {
+          d: "M" + sx + "," + sy + " C" + c1x + "," + c1y + " " + c2x + "," + c2y + " " + ex + "," + ey,
+          class: (active ? "edge active-edge" : "edge") + " self-loop",
+          ...(directed ? { "marker-end": "url(#graph-arrow)" } : {}),
+        }));
+        const lx = x1 + rxv * 68, ly = y1 + ryv * 68;
+        if (settings.mode === "incidence" && edgeIdx !== undefined) {
+          svg.append(svgElement("text", { x: lx, y: ly, class: "inc-edge-id" }, "e" + edgeIdx));
+        } else if (weighted) {
+          svg.append(svgElement("text", { x: lx, y: ly, class: "algo-weight" }, weight));
+        }
+        return;
+      }
       const reverse = frame.adjacency[to].some(edge => edge.to === from);
       if (!directed && reverse && from > to) return;
-      const [x1, y1] = positions[from], [x2, y2] = positions[to];
+      const [x2, y2] = positions[to];
       const length = Math.hypot(x2 - x1, y2 - y1) || 1;
       const ux = (x2 - x1) / length, uy = (y2 - y1) / length;
       const offset = directed && reverse ? 9 : 0;
@@ -3554,18 +3818,31 @@ function javaLesson(rows, statements) {
     }
     panel.hidden = false;
     panel.replaceChildren();
+    const isInPlace = settings.mode === "inplace";
+    const totalLen = frame.array.length - 1;
     const header = document.createElement("div");
     header.className = "heap-array-header";
     const title = document.createElement("h3");
     title.textContent = settings.mode === "build"
       ? "1-Indexed Array (Unsorted Input → " + (settings.max ? "Max-Heap" : "Min-Heap") + ")"
-      : settings.mode === "pq" ? "1-Indexed Priority Queue Array" : "1-Indexed Heap Array";
+      : isInPlace
+        ? "Same 1-Indexed Array · Active Heap [1.." + frame.size + "]  |  Sorted Tail"
+        : settings.mode === "pq" ? "1-Indexed Priority Queue Array" : "1-Indexed Heap Array";
     const meta = document.createElement("div");
     meta.className = "heap-array-meta";
     const sizeBadge = document.createElement("span");
     sizeBadge.className = "heap-badge";
     sizeBadge.textContent = "heapSize = " + frame.size;
     meta.append(sizeBadge);
+    if (isInPlace && totalLen > 0) {
+      const sortedCount = totalLen - frame.size;
+      const sortedBadge = document.createElement("span");
+      sortedBadge.className = "heap-badge sorted-badge";
+      sortedBadge.textContent = sortedCount > 0
+        ? "Sorted [" + (frame.size + 1) + ".." + totalLen + "] (" + sortedCount + ")"
+        : "Sorted tail: empty";
+      meta.append(sortedBadge);
+    }
     if (settings.mode === "build" && settings.input.length) {
       const initBadge = document.createElement("span");
       initBadge.className = "heap-badge";
@@ -3579,10 +3856,12 @@ function javaLesson(rows, statements) {
     frame.array.forEach((value, index) => {
       const cell = document.createElement("span");
       let cls = "array-cell";
+      const isSorted = isInPlace && index > frame.size;
       if (index === 0) cls += " reserved";
+      else if (isSorted && index === frame.target) cls += " sorted-cell target-cell";
+      else if (isSorted) cls += " sorted-cell";
       else if (index === frame.current) cls += " active";
       else if (index === frame.target) cls += " target-cell";
-      else if (index > frame.size) cls += " sorted-cell";
       cell.className = cls;
 
       const label = document.createElement("small");
@@ -3597,7 +3876,69 @@ function javaLesson(rows, statements) {
       } else {
         strong.textContent = index === 0 ? "—" : (value ?? "—");
         cell.append(label, strong);
+        if (isSorted) {
+          const tag = document.createElement("span");
+          tag.className = "task-tag";
+          tag.textContent = "sorted";
+          cell.append(tag);
+        }
       }
+      cells.append(cell);
+      if (isInPlace && index === frame.size && totalLen > 0) {
+        const divider = document.createElement("span");
+        divider.className = "heap-divider";
+        divider.setAttribute("aria-label", "Boundary between active heap and sorted tail");
+        const bar = document.createElement("span");
+        bar.className = "heap-divider-bar";
+        const cap = document.createElement("span");
+        cap.textContent = frame.size < totalLen ? "HEAP | SORTED" : "HEAP |";
+        divider.append(bar, cap);
+        cells.append(divider);
+      }
+    });
+    panel.append(header, cells);
+  }
+  function renderHeapOutputPanel(frame) {
+    const panel = $("heap-output-panel");
+    if (topic !== "heap" || settings.mode !== "outplace") {
+      panel.hidden = true;
+      panel.replaceChildren();
+      return;
+    }
+    panel.hidden = false;
+    panel.replaceChildren();
+    const total = frame.output.length;
+    const filled = frame.output.filter(v => v !== null).length;
+    const header = document.createElement("div");
+    header.className = "heap-array-header";
+    const title = document.createElement("h3");
+    title.textContent = "Separate Output Array: sorted[0.." + Math.max(0, total - 1) + "]";
+    const meta = document.createElement("div");
+    meta.className = "heap-array-meta";
+    const spaceBadge = document.createElement("span");
+    spaceBadge.className = "heap-badge sorted-badge";
+    spaceBadge.textContent = "O(n) extra space";
+    const dirBadge = document.createElement("span");
+    dirBadge.className = "heap-badge sorted-badge";
+    dirBadge.textContent = settings.max ? "Fills right → left (Asc)" : "Fills left → right (Asc)";
+    const countBadge = document.createElement("span");
+    countBadge.className = "heap-badge sorted-badge";
+    countBadge.textContent = filled + " / " + total + " filled";
+    meta.append(spaceBadge, dirBadge, countBadge);
+    header.append(title, meta);
+
+    const cells = document.createElement("div");
+    cells.className = "heap-array-cells";
+    frame.output.forEach((value, idx) => {
+      const cell = document.createElement("span");
+      const cls = idx === frame.outputIndex ? "array-cell active"
+        : value !== null ? "array-cell sorted-cell" : "array-cell empty-output-cell";
+      cell.className = cls;
+      const s = document.createElement("small");
+      s.textContent = String(idx);
+      const k = document.createElement("strong");
+      k.textContent = value ?? "—";
+      cell.append(s, k);
       cells.append(cell);
     });
     panel.append(header, cells);
@@ -3651,27 +3992,63 @@ function javaLesson(rows, statements) {
     const n = frame.adjacency.length;
 
     if (settings.mode === "matrix") {
-      const card = makeSideCard("Adjacency Matrix", n + " × " + n);
+      const card = makeSideCard("Adjacency Matrix", n + " × " + n + " · O(V²)");
       const table = document.createElement("table");
       const head = table.insertRow();
-      for (const label of ["From \\ To", ...frame.adjacency.keys()]) {
+      const corner = document.createElement("th");
+      corner.textContent = "r \\ c";
+      head.append(corner);
+      for (let j = 0; j < n; j++) {
         const th = document.createElement("th");
-        th.textContent = label;
+        th.textContent = "v" + j;
+        if (j === frame.activeCol) th.className = "th-active";
         head.append(th);
       }
+      let nonZero = 0;
       frame.adjacency.forEach((edges, i) => {
         const row = table.insertRow();
         const th = document.createElement("th");
         th.textContent = "v" + i;
+        if (i === frame.activeRow) th.className = "th-active";
         row.append(th);
         for (let j = 0; j < n; j++) {
           const td = row.insertCell();
-          td.textContent = edges.find(e => e.to === j)?.weight ?? "0";
-          if (i === frame.current && j === frame.target) td.className = "cell-current";
+          const val = edges.find(e => e.to === j)?.weight ?? 0;
+          if (val !== 0) nonZero++;
+          td.textContent = val;
+          if (i === frame.activeRow && j === frame.activeCol) {
+            td.className = frame.isMirror ? "cell-target" : "cell-current";
+          } else if (val !== 0) {
+            td.className = "visited-true";
+          }
         }
       });
       card.append(table);
       panel.append(card);
+
+      const mCard = makeSideCard("Matrix Metrics", settings.graph.directed ? "Directed" : "Undirected");
+      const mWrap = document.createElement("div");
+      mWrap.className = "side-metrics";
+      const addMetric = (lbl, val) => {
+        const s = document.createElement("span");
+        s.className = "side-metric";
+        s.innerHTML = lbl + ": <strong>" + val + "</strong>";
+        mWrap.append(s);
+      };
+      addMetric("Non-zero cells", nonZero);
+      addMetric("Edges added", frame.edgesAdded + " / " + settings.graph.edges.length);
+      if (frame.activeRow !== null) {
+        const outDeg = frame.adjacency[frame.activeRow].length;
+        const inDeg = frame.adjacency.reduce((sum, r) => sum + (r.some(e => e.to === frame.activeRow) ? 1 : 0), 0);
+        if (settings.graph.directed) {
+          addMetric("v" + frame.activeRow + " out (row)", outDeg);
+          addMetric("v" + frame.activeRow + " in (col)", inDeg);
+        } else {
+          addMetric("deg(v" + frame.activeRow + ")", outDeg);
+        }
+      }
+      mCard.append(mWrap);
+      panel.append(mCard);
       return;
     }
 
@@ -3789,20 +4166,31 @@ function javaLesson(rows, statements) {
     }
 
     // Adjacency List card (shown in list mode AND alongside traversals!)
-    const listCard = makeSideCard("Adjacency List", n + " vertices");
+    const isListMode = settings.mode === "list";
+    const listTitle = isListMode
+      ? (settings.graph.weighted ? "Weighted List (GraphNode + Edge)" : "Unweighted List (AdjNode[])")
+      : "Adjacency List";
+    const listCard = makeSideCard(listTitle, n + " vertices · head = O(1) prepend");
     const listWrap = document.createElement("div");
     listWrap.className = "side-list";
+    let totalListNodes = 0;
     frame.adjacency.forEach((edges, i) => {
+      totalListNodes += edges.length;
       const row = document.createElement("div");
       row.className = "side-list-row" + (i === frame.current ? " active" : "");
       const prefix = document.createElement("span");
-      prefix.textContent = i + " → ";
+      prefix.textContent = (isListMode && settings.graph.weighted)
+        ? "v" + i + " (vis=F) → "
+        : (isListMode ? "adj[" + i + "] → " : i + " → ");
       row.append(prefix);
-      edges.forEach(edge => {
+      edges.forEach((edge, eIdx) => {
         const pill = document.createElement("span");
-        const isTarget = i === frame.current && edge.to === frame.target;
-        pill.className = "edge-pill" + (isTarget ? " target" : "");
-        pill.textContent = settings.graph.weighted ? "[" + edge.to + ", w=" + edge.weight + "]" : String(edge.to);
+        const isNewHead = isListMode && i === frame.newHeadVertex && eIdx === 0;
+        const isTarget = !isListMode && i === frame.current && edge.to === frame.target;
+        pill.className = "edge-pill" + (isNewHead ? " new-head" : isTarget ? " target" : "");
+        pill.textContent = settings.graph.weighted
+          ? "<" + i + "," + edge.to + ",w=" + edge.weight + ">"
+          : String(edge.to);
         row.append(pill);
         const arrow = document.createElement("span");
         arrow.textContent = " → ";
@@ -3815,26 +4203,30 @@ function javaLesson(rows, statements) {
     });
     listCard.append(listWrap);
     panel.append(listCard);
+
+    if (isListMode) {
+      const mCard = makeSideCard("List Metrics", "O(V + E) space");
+      const mWrap = document.createElement("div");
+      mWrap.className = "side-metrics";
+      const addMetric = (lbl, val) => {
+        const s = document.createElement("span");
+        s.className = "side-metric";
+        s.innerHTML = lbl + ": <strong>" + val + "</strong>";
+        mWrap.append(s);
+      };
+      addMetric("Vertices (V)", n);
+      addMetric("Edges (E)", frame.edgesAdded + " / " + settings.graph.edges.length);
+      addMetric("List nodes", totalListNodes);
+      addMetric("Insert", "O(1) prepend");
+      mCard.append(mWrap);
+      panel.append(mCard);
+    }
   }
   function data(frame) {
     const panel = $("algo-data");
     panel.replaceChildren();
     if (topic === "heap") {
-      if (settings.mode === "outplace") {
-        const lbl = document.createElement("strong");
-        lbl.textContent = "sorted[] output: ";
-        panel.append(lbl);
-        frame.output.forEach((value, idx) => {
-          const cell = document.createElement("span");
-          cell.className = "array-cell" + (idx === frame.outputIndex ? " active" : value !== null ? " sorted-cell" : "");
-          const s = document.createElement("small");
-          s.textContent = idx;
-          const k = document.createElement("strong");
-          k.textContent = value ?? "—";
-          cell.append(s, k);
-          panel.append(cell);
-        });
-      } else if (settings.mode === "pq") {
+      if (settings.mode === "pq") {
         const lbl = document.createElement("strong");
         lbl.textContent = "Served order: ";
         panel.append(lbl);
@@ -3875,6 +4267,7 @@ function javaLesson(rows, statements) {
     if (!frame) {
       for (const id of ["algo-description", "algo-complexity", "algo-code", "algo-current-code", "algo-data", "algo-result", "algo-pending", "algo-progress"]) $(id).textContent = "";
       $("heap-array-panel").hidden = true;
+      $("heap-output-panel").hidden = true;
       $("heap-io-box").hidden = true;
       $("algo-side-panel").hidden = true;
       $("algo-message").textContent = "Set a valid input to start the trace.";
@@ -3897,6 +4290,7 @@ function javaLesson(rows, statements) {
     if (topic === "heap") heapDiagram(svg, frame);
     else graphDiagram(svg, frame);
     renderHeapArrayPanel(frame);
+    renderHeapOutputPanel(frame);
     renderHeapIoBox(frame);
     renderGraphSidePanel(frame);
     data(frame);
@@ -3942,7 +4336,7 @@ function javaLesson(rows, statements) {
       const raw = $("heap-input").value.trim();
       const isUnsortedPreset = raw === "4, 1, 3, 2, 16, 9, 10, 14, 8, 7" || raw === "15, 30, 5, 7, 20, 10";
       if (mode.value === "build" || mode.value === "pq" || mode.value === "changeKey"
-        || (isUnsortedPreset && ["insert", "extract", "getExtreme"].includes(mode.value))) {
+        || (isUnsortedPreset && ["insert", "extract", "getExtreme", "inplace", "outplace"].includes(mode.value))) {
         example();
         return;
       }
@@ -3954,7 +4348,7 @@ function javaLesson(rows, statements) {
   $("heap-kind").addEventListener("change", () => {
     if (topic !== "heap") return;
     updateHeapModeLabels();
-    if (["insert", "extract", "getExtreme", "changeKey", "pq"].includes(mode.value)) {
+    if (["insert", "extract", "getExtreme", "changeKey", "inplace", "outplace", "pq"].includes(mode.value)) {
       example();
     } else {
       start();
@@ -3962,6 +4356,40 @@ function javaLesson(rows, statements) {
   });
   $("graph-preset").addEventListener("change", () => {
     applyGraphPreset($("graph-preset").value);
+    start();
+  });
+  $("graph-weight").addEventListener("change", () => {
+    if (topic !== "graph") return;
+    const weighted = $("graph-weight").value === "weighted";
+    const parts = $("graph-input").value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+    const updated = parts.map((part, idx) => {
+      const tokens = part.split(/\s+/);
+      if (tokens.length < 2) return part;
+      return weighted
+        ? (tokens.length >= 3 ? tokens.slice(0, 3).join(" ") : tokens[0] + " " + tokens[1] + " " + ((idx % 9) + 1))
+        : tokens.slice(0, 2).join(" ");
+    });
+    $("graph-input").value = updated.join(", ");
+    start();
+  });
+  $("graph-direction").addEventListener("change", () => {
+    if (topic !== "graph") return;
+    if ($("graph-direction").value === "undirected") {
+      const seen = new Set();
+      const parts = $("graph-input").value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      const deduped = [];
+      for (const part of parts) {
+        const tokens = part.split(/\s+/);
+        if (tokens.length >= 2 && /^-?\d+$/.test(tokens[0]) && /^-?\d+$/.test(tokens[1])) {
+          const a = Number(tokens[0]), b = Number(tokens[1]);
+          const key = Math.min(a, b) + "-" + Math.max(a, b);
+          if (seen.has(key)) continue;
+          seen.add(key);
+        }
+        deduped.push(part);
+      }
+      $("graph-input").value = deduped.join(", ");
+    }
     start();
   });
   $("algo-prev").addEventListener("click", () => changeStep(step - 1));
