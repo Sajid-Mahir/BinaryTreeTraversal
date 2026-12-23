@@ -119,7 +119,7 @@ h2 { font: 700 17px/1.3 "Glacial Indifference", sans-serif; letter-spacing: -.25
 .chip.current { background: var(--accent); color: white; }
 .separator { color: #4b717b; font-size: 12px; }
 .java { position: sticky; top: 10px; display: flex; flex-direction: column; overflow: hidden; background: #ffffff; border-color: var(--border); color: #102b33; max-height: max(390px, calc(100vh - 20px)); }
-.java-header { background: #edf9fb; }
+.java-header { background: #edf9fb; flex-shrink: 0; }
 .java-header > div:first-child { padding: 18px 18px 14px; }
 .java-header p { color: #3c5b63; font-size: 13px; margin-top: 5px; min-height: 19px; }
 .code-toolbar, .java-footer { display: flex; align-items: center; gap: 12px; padding: 11px 15px; border-top: 1px solid #c8e2e8; font: 500 12px var(--mono); color: #30525b; }
@@ -230,34 +230,107 @@ dialog li + li { margin-top: 8px; }
 .heap-io-box.io-update .heap-io-value { color: #393094; }
 #algorithms.graph-active .workspace { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
 .graph-stage-grid { display: block; }
-#algorithms.graph-active .graph-stage-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.95fr); border-block: 1px solid var(--border); background: #fff; }
-#algorithms.graph-active .graph-stage-grid .algo-canvas { border-block: 0; height: clamp(340px, 52vh, 560px); }
-.algo-side-panel { border-left: 1px solid var(--border); background: #f9fdfe; padding: 12px 14px; overflow: auto; max-height: clamp(340px, 52vh, 560px); display: grid; gap: 11px; align-content: start; font-size: 13px; }
-.side-card { border: 1px solid var(--border); border-radius: 9px; background: #fff; padding: 9px 11px; }
-.side-card-title { margin: 0 0 7px; font: 700 12px var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .4px; display: flex; justify-content: space-between; align-items: center; }
-.side-card table { width: 100%; border-collapse: collapse; font: 500 12px var(--mono); }
-.side-card th, .side-card td { padding: 4px 6px; text-align: center; border: 1px solid var(--border); }
+#algorithms.graph-active .graph-stage-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.98fr); border-block: 1px solid var(--border); background: #fff; }
+.graph-canvas-col { display: flex; flex-direction: column; min-width: 0; }
+#algorithms.graph-active .graph-canvas-col .heap-stage-wrap { border-block: 0; flex: 1 1 auto; }
+#algorithms.graph-active .graph-stage-grid .algo-canvas { border-block: 0; height: clamp(340px, 50vh, 540px); }
+.graph-canvas-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 7px 11px; border-bottom: 1px solid var(--border); background: #f6fcfd; font-size: 12px; }
+.graph-tool-group { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.tool-pill { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--ink); font: 700 11.5px var(--sans, system-ui); cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
+.tool-pill:hover { border-color: #7cc4d1; background: #eef9fb; }
+.tool-pill.active, .tool-pill[aria-pressed="true"] { background: #006577; border-color: #006577; color: #fff; }
+.graph-canvas-bar label { display: inline-flex; align-items: center; gap: 4px; font: 700 11.5px var(--mono); color: var(--muted); }
+.graph-canvas-bar input[type="number"] { width: 58px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 5px; font: 600 12px var(--mono); color: var(--ink); background: #fff; }
+.graph-canvas-bar .hint { margin: 0 0 0 auto; font-size: 11px; color: var(--muted); }
+.graph-inspect-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 11px; min-height: 30px; border-top: 1px solid var(--border); background: #f8fdfe; font: 600 11.5px/1.35 var(--mono); color: #004e5e; }
+.graph-inspect-bar span { overflow-wrap: anywhere; }
+.graph-opt-bar { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #f6fcfd; }
+.graph-opt-bar label { font-size: 12px; }
+.graph-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.inline-check, .toggle-pill { display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 5px !important; padding: 5px 9px; border: 1px solid var(--border); border-radius: 999px; background: #fff; font: 700 11.5px var(--sans, system-ui) !important; color: var(--ink); cursor: pointer; user-select: none; white-space: nowrap; }
+.inline-check input, .toggle-pill input { width: auto !important; margin: 0; accent-color: #006577; }
+.toggle-pill.warn-toggle { border-color: #f3c4c4; background: #fff7f7; color: #9f1239; }
+.toggle-pill.warn-toggle input { accent-color: #be123c; }
+.small-btn { padding: 4px 9px !important; font-size: 11.5px !important; line-height: 1.2; }
+.algo-side-panel { border-left: 1px solid var(--border); background: #f9fdfe; padding: 11px 12px; overflow: auto; max-height: clamp(410px, 60vh, 640px); display: grid; gap: 9px; align-content: start; font-size: 12.5px; }
+.graph-metrics-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font: 600 11px var(--mono); color: #00586a; }
+.density-pill { padding: 2px 7px; border-radius: 999px; font: 700 10.5px var(--mono); border: 1px solid transparent; }
+.density-sparse { background: #e3f7ec; border-color: #84d3a9; color: #125836; }
+.density-mid { background: #e6f4fb; border-color: #8ecae6; color: #0c4a6e; }
+.density-dense { background: #fff3d6; border-color: #e6b85c; color: #7a4700; }
+.rep-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 8px; background: #edf8fa; }
+.rep-tab { padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: 700 11.5px var(--mono); cursor: pointer; }
+.rep-tab:hover { color: var(--ink); }
+.rep-tab.active { background: #006577; color: #fff; }
+.code-tabs { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: 5px; padding: 7px 12px; border-bottom: 1px solid var(--border); background: #f4fbfc; }
+.code-tab { flex: 0 0 auto; padding: 4px 9px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--muted); font: 700 11px var(--mono); cursor: pointer; white-space: nowrap; }
+.code-tab:hover { border-color: #8ccbd6; color: var(--ink); }
+.code-tab.active { background: #006577; border-color: #006577; color: #fff; }
+.alert-banner { padding: 8px 11px; border-radius: 8px; border: 1.5px solid; font: 700 12px/1.38 var(--mono); }
+.alert-danger { background: #fff1f2; border-color: #e11d48; color: #9f1239; }
+.alert-warn { background: #fffbeb; border-color: #d97706; color: #92400e; }
+.side-card { border: 1px solid var(--border); border-radius: 9px; background: #fff; padding: 8px 10px; overflow-x: auto; }
+.side-card-title { margin: 0 0 6px; font: 700 11.5px var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .35px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 5px; }
+.side-card-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; text-transform: none; letter-spacing: 0; }
+.sym-badge { padding: 2px 7px; border-radius: 999px; background: #e3f7ec; border: 1px solid #79cfa2; color: #125836; font: 700 10.5px var(--mono); }
+.asym-badge { padding: 2px 7px; border-radius: 999px; background: #fff3d6; border: 1px solid #e0b151; color: #7a4700; font: 700 10.5px var(--mono); }
+.sentinel-btn { padding: 2px 7px; border-radius: 999px; border: 1px solid #96cdd7; background: #f2fbfd; color: #00586a; font: 700 10.5px var(--mono); cursor: pointer; }
+.sentinel-btn:hover { background: #dff5f9; }
+.node-weight-strip { margin-bottom: 7px; }
+.node-weight-strip table { width: 100%; border-collapse: collapse; font: 600 11px var(--mono); }
+.side-card table { width: 100%; border-collapse: collapse; font: 500 11.5px var(--mono); }
+.side-card th, .side-card td { padding: 3px 5px; text-align: center; border: 1px solid var(--border); }
 .side-card th { background: #edf8fa; color: var(--muted); font-weight: 700; }
 .side-card th.th-active { background: #c6f2f9; color: #004e5e; }
+.side-card th.th-hover-row { background: #0d7a8d; color: #fff; }
+.side-card th.th-hover-col { background: #d97706; color: #fff; }
+.side-card td.diag-cell { background: #f3f7f9; color: #5b727a; }
+.side-card td.diag-loop { background: #fef3c7; color: #92400e; font-weight: 700; box-shadow: inset 0 0 0 2px #b45309; }
+.side-card td.cell-zero-warn { background: #fffbeb; color: #92400e; font-weight: 700; outline: 2px dashed #d97706; outline-offset: -2px; }
+.side-card td.cell-hover-row { background: #e3f7fb; }
+.side-card td.cell-hover-col { background: #fff7e6; }
+.side-card td.cell-diag-scan { background: #fef08a; color: #713f12; font-weight: 700; }
+.side-card td.cell-offdiag-scan { background: #dbeafe; color: #1e40af; font-weight: 700; }
 .side-card td.visited-true { background: #d8f6fb; color: #00586a; font-weight: 700; }
 .side-card td.cell-current { background: #006577; color: #fff; font-weight: 700; }
 .side-card td.cell-target { background: #fff3d6; color: #7a4700; font-weight: 700; }
-.side-metrics { display: flex; flex-wrap: wrap; gap: 6px; font: 600 11px var(--mono); color: #00586a; }
-.side-metric { padding: 3px 8px; border-radius: 999px; background: #edf8fa; border: 1px solid var(--border); }
+.side-metrics { display: flex; flex-wrap: wrap; gap: 5px; font: 600 11px var(--mono); color: #00586a; }
+.side-metric { padding: 2px 7px; border-radius: 999px; background: #edf8fa; border: 1px solid var(--border); }
 .side-metric strong { color: var(--ink); }
 .side-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-.side-chip { padding: 4px 8px; border-radius: 6px; border: 1px solid #aee1eb; background: #e6f9fc; color: #00586a; font: 700 12px var(--mono); }
+.side-chip { padding: 3px 8px; border-radius: 6px; border: 1px solid #aee1eb; background: #e6f9fc; color: #00586a; font: 700 11.5px var(--mono); }
 .side-chip.head { background: #006577; border-color: #006577; color: #fff; }
-.side-list { display: grid; gap: 4px; font: 500 12px/1.45 var(--mono); }
-.side-list-row { padding: 4px 7px; border-radius: 6px; border: 1px solid transparent; overflow-x: auto; white-space: nowrap; }
+.prepend-formula { display: inline-block; margin-bottom: 6px; padding: 3px 8px; border-radius: 6px; background: #e6f9fc; border: 1px solid #96d6e2; color: #00586a; font: 700 11px var(--mono); }
+@keyframes prependSlide { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+.side-list { display: grid; gap: 4px; font: 500 11.5px/1.45 var(--mono); }
+.side-list-row { display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; padding: 3px 6px; border-radius: 6px; border: 1px solid transparent; overflow-x: auto; white-space: nowrap; }
 .side-list-row.active { background: #dff8fc; border-color: #91d3df; font-weight: 700; }
-.side-list-row .edge-pill { display: inline-block; padding: 1px 6px; margin-inline: 2px; border-radius: 4px; background: #f1fafc; border: 1px solid var(--border); }
+.side-list-row.hover-row { background: #fff9ec; border-color: #eab308; }
+.gnode-box { display: inline-block; padding: 2px 6px; margin-right: 3px; border-radius: 5px; border: 1px solid #a8d2db; background: #edf8fa; color: #004754; font-size: 11px; font-weight: 700; flex: 0 0 auto; }
+.gnode-box.is-vis { border-color: #2e9e66; background: #e8f8ef; color: #125836; }
+.null-head { color: #7c939b; font-style: italic; }
+.side-list-row .edge-pill { display: inline-block; padding: 1px 6px; margin-inline: 1px; border-radius: 4px; background: #f1fafc; border: 1px solid var(--border); flex: 0 0 auto; }
 .side-list-row .edge-pill.target { background: #fff3d6; border-color: #d99b26; color: #7a4700; }
-.side-list-row .edge-pill.new-head { background: #006577; border-color: #006577; color: #fff; }
+.side-list-row .edge-pill.new-head { background: #006577; border-color: #006577; color: #fff; animation: prependSlide .28s ease-out; }
 .self-loop { fill: none; }
 .tree-edge { stroke: #0a8754; stroke-width: 5; }
-.dfs-time { font: 700 14px var(--mono); fill: #a12626; paint-order: stroke; stroke: #fff; stroke-width: 4px; text-anchor: middle; dominant-baseline: central; }
-.inc-edge-id { font: 700 14px var(--mono); fill: #b42318; paint-order: stroke; stroke: #fff; stroke-width: 4px; text-anchor: middle; dominant-baseline: central; }
+.dfs-tree-active { stroke: #1d6fd8; stroke-width: 5; }
+.dfs-tree-done { stroke: #d13438; stroke-width: 4.5; }
+.path-edge { stroke: #7c3aed; stroke-width: 6; }
+.hover-edge { stroke: #c27803; stroke-width: 5; }
+.tree-node.unreached-node { opacity: .34; }
+.tree-node.path-node circle { fill: #f3e8ff; stroke: #7c3aed; stroke-width: 3.5; }
+.tree-node.selected-node circle { stroke: #c27803; stroke-width: 4; }
+.tree-node.hover-node circle { stroke: #006577; stroke-width: 3.5; }
+.vertex-weight-tag { font: 700 11px var(--mono); fill: #00586a; paint-order: stroke; stroke: #fff; stroke-width: 4px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.dfs-time { font: 700 13px var(--mono); fill: #a12626; paint-order: stroke; stroke: #fff; stroke-width: 4px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.inc-edge-id { font: 700 13px var(--mono); fill: #b42318; paint-order: stroke; stroke: #fff; stroke-width: 4px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#algo-svg.tool-inspect { cursor: default; }
+#algo-svg.tool-addVertex { cursor: crosshair; }
+#algo-svg.tool-edge { cursor: pointer; }
+#algo-svg.tool-delete { cursor: not-allowed; }
+#algo-svg .tree-node { cursor: pointer; }
+.graph-edge-hit { stroke: transparent; stroke-width: 14; fill: none; cursor: pointer; }
 .algo-data { overflow: auto; padding: 10px 14px; font: 500 14px/1.5 var(--mono); border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
 .algo-data:empty, .algo-result:empty { display: none; }
 .algo-data table { border-collapse: collapse; }
@@ -567,20 +640,44 @@ dialog li + li { margin-top: 8px; }
             </div>
             <div class="algo-fields" id="graph-fields" hidden>
               <label>Preset <select id="graph-preset">
-                <option value="default">Default (6 vertices)</option>
-                <option value="ch7t4">Ch. 7 · Table 4 (8V undirected)</option>
-                <option value="ch7t6">Ch. 7 · Table 6 (5V directed weighted)</option>
-                <option value="ch7fig8">Ch. 7 · Fig. 8 / Table 3 (8V weighted)</option>
-                <option value="disconnected">Disconnected + isolated vertex (6V)</option>
-                <option value="ch7bfs">Ch. 7 · BFS graph (start 3)</option>
-                <option value="ch7dfs">Ch. 7 · DFS graph (start 7)</option>
+                <option value="fig5">1. Fig. 5 · Undirected Disconnected (14V, a..n)</option>
+                <option value="fig6">2. Fig. 6 · Directed "Fake Cycle" (14V, a..n)</option>
+                <option value="fig8">3. Fig. 8 · Weighted Directed (8V, V+E weights)</option>
+                <option value="table6">4. Table 6 · Weighted Matrix (5V, a..e)</option>
+                <option value="ch7bfs">5. Sec. 7.4.1.1 · BFS Demo (8V, start 3)</option>
+                <option value="ch7dfs">6. Sec. 7.4.1.2 · DFS Demo (8V, start 7)</option>
+                <option value="ch7t4">Table 4 / 7 · Undirected 8V (a..h)</option>
+                <option value="default">Starter Graph (6V)</option>
+                <option value="disconnected">Compact Disconnected + Isolated (6V)</option>
               </select></label>
-              <label>Vertices <input type="number" id="graph-count" min="1" max="12" value="6"></label>
+              <label>Vertices <input type="number" id="graph-count" min="1" max="16" value="8"></label>
               <label>Direction <select id="graph-direction"><option value="undirected">Undirected</option><option value="directed">Directed</option></select></label>
-              <label>Weights <select id="graph-weight"><option value="unweighted">Unweighted</option><option value="weighted">Weighted</option></select></label>
-              <label id="graph-start-label" hidden>Start vertex <input type="number" id="graph-start" min="0" max="11" value="0"></label>
-              <label class="algo-edges">Edges <input id="graph-input" value="0 1, 0 2, 1 3, 1 4, 2 4, 3 5" aria-describedby="graph-input-hint"></label>
-              <p id="graph-input-hint" class="hint">List source and destination pairs separated by commas (self-loops like <code>0 0</code> are allowed). Add a third number for each weighted edge.</p>
+              <label>Weights <select id="graph-weight">
+                <option value="unweighted">Unweighted</option>
+                <option value="edge">Edge-Weighted</option>
+                <option value="vertex-edge">Vertex + Edge</option>
+              </select></label>
+              <label id="graph-start-label" hidden>Start <input type="number" id="graph-start" min="0" max="15" value="0"></label>
+              <label class="inline-check"><input type="checkbox" id="graph-show-labels" checked> Labels (a..p)</label>
+              <label id="graph-vweights-label" class="algo-edges" hidden>Vertex weights (0..N-1) <input id="graph-vweights" value="6, 3, 1, 2, 5, 2, 9, 1" autocomplete="off"></label>
+              <label class="algo-edges">Edges <input id="graph-input" value="0 1, 0 2, 1 3, 1 4, 2 4, 3 5" aria-describedby="graph-input-hint" autocomplete="off"></label>
+              <p id="graph-input-hint" class="hint">List <code>src dest</code> (or <code>src dest weight</code>) pairs separated by commas. Self-loops like <code>0 0</code> and isolated vertices are allowed.</p>
+              <div class="graph-opt-bar" id="graph-traversal-opts" hidden>
+                <label id="graph-trav-rep-label">Representation <select id="graph-trav-rep">
+                  <option value="list">Adjacency List · O(V + E)</option>
+                  <option value="matrix">Adjacency Matrix · O(V²)</option>
+                </select></label>
+                <label id="graph-lab3-metric-label" hidden>Measure <select id="graph-lab3-metric">
+                  <option value="weightSum">Max Outgoing Weight Sum</option>
+                  <option value="degree">Max Degree</option>
+                </select></label>
+                <span class="graph-toggles" id="graph-teach-toggles">
+                  <label class="toggle-pill"><input type="checkbox" id="graph-outer-loop" checked> Outer loop (all components)</label>
+                  <label class="toggle-pill"><input type="checkbox" id="graph-auto-reset" checked> Auto-reset visited</label>
+                  <button type="button" class="button small-btn" id="graph-reset-visited-btn" hidden>Reset visited[]</button>
+                  <label class="toggle-pill warn-toggle"><input type="checkbox" id="graph-break-visited"> Break It: No visited</label>
+                </span>
+              </div>
             </div>
             <div class="algo-actions"><button class="button primary" type="submit">Set input</button><button class="button" type="button" id="algo-example">Load example</button></div>
             <p class="error" id="algo-error" role="alert" hidden></p>
@@ -588,6 +685,7 @@ dialog li + li { margin-top: 8px; }
         </section>
         <section class="panel visual" aria-label="Simulation">
           <div class="controls">
+            <button class="button" id="algo-reset" type="button" title="Reset to step 1" aria-label="Reset simulation">↺</button>
             <button class="button" id="algo-prev" type="button" aria-label="Previous step">←</button>
             <button class="button primary" id="algo-play" type="button">Play</button>
             <button class="button" id="algo-next" type="button" aria-label="Next step">→</button>
@@ -597,9 +695,26 @@ dialog li + li { margin-top: 8px; }
           <div class="trace" role="status"><p id="algo-message" class="statement"></p><pre id="algo-current-code"></pre><p id="algo-pending" class="hint"></p></div>
           <div class="heap-array-panel" id="heap-array-panel" hidden></div>
           <div class="graph-stage-grid" id="graph-stage-grid">
-            <div class="heap-stage-wrap">
-              <aside class="heap-io-box" id="heap-io-box" hidden aria-live="polite"></aside>
-              <div class="canvas algo-canvas"><svg id="algo-svg" role="img" aria-label="Current diagram" viewBox="0 0 620 400"></svg></div>
+            <div class="graph-canvas-col">
+              <div class="graph-canvas-bar" id="graph-canvas-bar" hidden>
+                <div class="graph-tool-group" role="group" aria-label="Canvas edit tool">
+                  <button type="button" class="tool-pill active" data-gtool="inspect" aria-pressed="true">Inspect / Drag</button>
+                  <button type="button" class="tool-pill" data-gtool="addVertex" aria-pressed="false">+ Vertex</button>
+                  <button type="button" class="tool-pill" data-gtool="edge" aria-pressed="false">+ / Edit Edge</button>
+                  <button type="button" class="tool-pill" data-gtool="delete" aria-pressed="false">Delete</button>
+                </div>
+                <label id="graph-edge-weight-wrap" hidden>w <input type="number" id="graph-edge-weight" value="1"></label>
+                <button type="button" class="button small-btn" id="graph-layout-reset">Reset layout</button>
+                <span class="hint" id="graph-tool-hint">Drag vertices, hover for degree, click two for path.</span>
+              </div>
+              <div class="heap-stage-wrap">
+                <aside class="heap-io-box" id="heap-io-box" hidden aria-live="polite"></aside>
+                <div class="canvas algo-canvas"><svg id="algo-svg" role="img" aria-label="Current diagram" viewBox="0 0 620 400"></svg></div>
+              </div>
+              <div class="graph-inspect-bar" id="graph-inspect-bar" hidden>
+                <span id="graph-inspect-text">Hover a vertex for degree &amp; weight sums, or click two vertices to inspect shortest path.</span>
+                <button type="button" class="text-button" id="graph-clear-select" hidden>Clear path</button>
+              </div>
             </div>
             <div class="algo-side-panel" id="algo-side-panel" hidden aria-label="Live auxiliary data structures"></div>
           </div>
@@ -613,6 +728,7 @@ dialog li + li { margin-top: 8px; }
           <div><h2>Java implementation</h2><p id="algo-description"></p></div>
           <div class="code-toolbar"><span id="algo-complexity"></span><button class="button" id="algo-copy" type="button">Copy Java</button><button class="button" id="algo-download" type="button">Download .java</button></div>
         </div>
+        <div class="code-tabs" id="graph-code-tabs" hidden role="tablist" aria-label="Pure Java classes"></div>
         <pre id="algo-code" tabindex="0" aria-label="Java method"></pre>
       </aside>
     </div>
@@ -625,9 +741,10 @@ dialog li + li { margin-top: 8px; }
     </section>
     <section class="panel lesson" id="graph-notes" hidden>
       <h2>Chapter 7 · Graph notes</h2>
-      <details open><summary>Vertices, edges, and graph types (§7.2)</summary><p>A graph <code>G = (V, E)</code> connects vertices without a single root. Directed edges distinguish <code>(a, b)</code> from <code>(b, a)</code>; each vertex has an <strong>in-degree</strong> (column sum in a matrix) and <strong>out-degree</strong> (row sum). A path follows arrow directions, disconnected graphs split into components, and an isolated vertex (degree 0) still takes a row/column in a matrix and a <code>null</code> slot in an adjacency list.</p></details>
-      <details><summary>Matrix vs. List &amp; Edge Cases (§7.3)</summary><p><strong>Adjacency Matrix</strong> uses <code>O(V²)</code> space with <code>O(1)</code> edge lookup (best for dense graphs). In an undirected matrix, non-zero entries equal <code>2|E|</code> (handshaking check — self-loops sit on the diagonal once, not twice). <strong>Note:</strong> storing <code>0</code> for "no edge" conflicts with zero-weight or negative-weight edges (use <code>Integer[][]</code> with <code>null</code> or a sentinel instead).</p><p><strong>Adjacency List</strong> uses <code>O(V + E)</code> space (best for sparse graphs) with <strong>O(1) prepend at head</strong> (<code>newEdge.next = head; head = newEdge;</code>). Unweighted lists use <code>AdjNode</code>; weighted lists use a dedicated <code>Edge(src, dest, weight, next)</code> class attached to a traversal-ready <code>GraphNode</code>. Guard undirected insertion with <code>if (!isDirected &amp;&amp; src != dest)</code> so self-loops are not inserted twice. <em>Textbook erratum (p. 126):</em> under Adjacency List space complexity, the text says "adjacency matrix" where it means "adjacency list".</p></details>
-      <details><summary>Traversal-Ready Nodes, BFS, and DFS (§7.4)</summary><p>Adding <code>boolean visited</code> directly to <code>GraphNode</code> keeps cycle checks <code>O(1)</code>, giving <code>O(V + E)</code> traversal on adjacency lists (vs. <code>O(V²)</code> on matrices or with a list-based visited scan). Always call <code>resetTraversalState()</code> before running a second traversal. BFS uses a FIFO <strong>Queue</strong>, <strong>Visited[]</strong>, and <strong>Parent[]</strong>; recursive DFS uses the <strong>Call Stack</strong> and records <code>startTime / endTime</code> (<code>d / f</code>); iterative DFS uses an explicit <strong>Stack</strong>. The outer loop restarts at unvisited vertices to cover disconnected components and zero-in-degree vertices.</p></details>
+      <details open><summary>Terminology, paths, cycles &amp; graph types (§7.1–7.2)</summary><p>A graph <code>G = (V, E)</code> models arbitrary relationships without a single root. In an undirected graph, <code>(a, b)</code> and <code>(b, a)</code> are the same edge and a vertex has one <strong>degree</strong>. In a directed graph, edges are arrows with separate <strong>in-degree</strong> (matrix column count) and <strong>out-degree</strong> (matrix row count). Reachability is one-way in directed graphs (in Fig. 6, <code>a</code> reaches <code>d</code> but <code>d</code> cannot reach <code>a</code>), and a visual loop like <code>b-d-e-c</code> is not a directed cycle unless arrows form a closed loop. Disconnected graphs split into <strong>components</strong>, and an isolated vertex (degree 0) still occupies a row/column in a matrix and a <code>null</code> slot in a list. <strong>Sparse</strong> graphs have <code>|E| ≪ |V|²</code>; <strong>dense</strong> graphs have <code>|E| ≈ |V|²</code>. Both vertices and edges can carry weights (Fig. 8).</p></details>
+      <details><summary>Matrix vs. List vs. Incidence &amp; Edge Cases (§7.3, Table 9)</summary><p><strong>Adjacency Matrix</strong> uses <code>O(V²)</code> space with <code>O(1)</code> edge lookup and <code>O(V)</code> neighbor iteration (best for dense graphs). Undirected matrices are symmetric (<code>A[i][j] == A[j][i]</code>) with non-diagonal cells totaling <code>2|E|</code> (self-loops sit on the diagonal once). Using <code>0</code> for "no edge" breaks if a valid edge has weight <code>0</code> or negative weight — use the <strong>No-edge sentinel toggle</strong> to compare <code>0</code> vs. <code>null / ∞</code> (<code>Integer[][]</code>).</p><p><strong>Adjacency List</strong> uses <code>O(V + E)</code> space with <code>V</code> slots + <code>2E</code> (undirected) or <code>E</code> (directed) list nodes (best for sparse graphs). Insertion prepends at head in <code>O(1)</code> (<code>newEdge.next = head; head = newEdge;</code>). Unweighted lists use <code>AdjNode</code>; weighted lists use a dedicated <code>Edge(src, dest, weight, next)</code> class attached to a traversal-ready <code>GraphNode</code> (with <code>id, label, nodeWeight, visited, parent, head</code>). Guard undirected insertion with <code>if (!isDirected &amp;&amp; src != dest)</code> to avoid duplicate self-loop nodes. <em>Textbook erratum (p. 126):</em> under Adjacency List space complexity, the text says "adjacency matrix" where it means "adjacency list".</p><p><strong>Incidence Matrix</strong> (§7.3.3) uses an <code>M × N</code> (edge × vertex) grid (<code>O(V × E)</code> space) with <code>1 / 1</code> for undirected, <code>1 / -1</code> for directed, or <code>+w / -w</code> for weighted edges — popular in circuit analysis and multigraphs.</p></details>
+      <details><summary>Traversal-Ready Nodes, Complexity, BFS &amp; DFS (§7.4)</summary><p>Keeping <code>boolean visited</code> directly on <code>GraphNode</code> or in a <code>boolean[]</code> makes membership checks <code>O(1)</code>, giving <strong>O(V + E)</strong> traversal on adjacency lists (vs. <strong>O(E + V²)</strong> if checking a linear visited list as noted on p. 149, or <strong>O(V²)</strong> on an adjacency matrix). Always call <code>resetTraversalState()</code> before running a second traversal.</p><p><strong>BFS</strong> uses a FIFO Queue, <code>visited[]</code>, and <code>parent[]</code> to discover unweighted shortest paths (click any visited vertex after BFS to walk <code>parent[]</code> backwards). <strong>Recursive DFS</strong> uses the Call Stack, records <code>startTime / endTime</code> (<code>1..2V</code>), colors active tree edges <span style="color:#1d6fd8;font-weight:700">blue</span> and finished/backtracked edges <span style="color:#d13438;font-weight:700">red</span> (matching pp. 142–149). <strong>Stack DFS</strong> uses an explicit Stack and can produce a different depth-first order. Toggle <strong>Outer loop OFF</strong> to see unreachable components/sinks remain dimmed, <strong>Auto-reset OFF</strong> to see stale <code>visited[]</code> skip nodes, or <strong>Break It: No visited</strong> to trigger the 15-step cycle overflow demo.</p></details>
+      <details><summary>Chapter 7 Practice Problems (p. 133)</summary><p>Use the <strong>Ch. 7 Lab Problems</strong> group in the Method dropdown to step through: (1) <strong>Count Edges (Matrix)</strong> separating off-diagonal cells from diagonal self-loops; (2) <strong>Convert Matrix → Adj List</strong> cell-by-cell; (3) <strong>Max Degree / Max Outgoing Weight Sum</strong> across List, Matrix, and Incidence representations; and (4) the <strong>Exam Twist: Max Incoming Weight Sum</strong> scanning all outgoing edge chains once to fill <code>inSum[]</code> in <code>O(V + E)</code>.</p></details>
     </section>
   </main>
   <footer class="page-credit"><strong>Sajid Imam Mahir</strong> · Made for students using Codex, based on <a href="https://github.com/zabermd/Data-Structures-and-their-Use-in-Elementary-Algorithms/blob/main/Book%20Chapter/Chapter_5.pdf" target="_blank" rel="noopener noreferrer">Chapter 5</a> and <a href="https://github.com/zabermd/Data-Structures-and-their-Use-in-Elementary-Algorithms/blob/main/Book%20Chapter/Chapter_6.pdf" target="_blank" rel="noopener noreferrer">Chapter 6</a> and <a href="https://github.com/zabermd/Data-Structures-and-their-Use-in-Elementary-Algorithms/blob/main/Book%20Chapter/Chapter_7.pdf" target="_blank" rel="noopener noreferrer">Chapter 7</a>.</footer>
@@ -2107,29 +2224,107 @@ function heapProgram(mode, input, key, rows, max = true, extra = {}) {
 "use strict";
 
 const graphPresets = {
-  default: { count: 6, directed: "undirected", weighted: "unweighted", start: 0, edges: "0 1, 0 2, 1 3, 1 4, 2 4, 3 5" },
-  ch7t4: { count: 8, directed: "undirected", weighted: "unweighted", start: 0, edges: "0 1, 0 2, 1 2, 1 3, 2 3, 2 4, 2 6, 2 7, 3 4, 4 7, 5 6" },
-  ch7t6: { count: 5, directed: "directed", weighted: "weighted", start: 0, edges: "0 1 4, 0 2 6, 1 0 2, 1 2 1, 1 3 9, 2 1 2, 3 2 3, 3 4 6, 4 0 1, 4 2 5" },
-  ch7fig8: { count: 8, directed: "directed", weighted: "weighted", start: 0, edges: "0 1 5, 1 2 1, 1 3 3, 2 3 2, 2 4 9, 2 6 7, 2 7 2, 4 3 5, 5 6 4" },
-  disconnected: { count: 6, directed: "undirected", weighted: "unweighted", start: 0, edges: "0 1, 1 2, 0 2, 3 4" },
-  ch7bfs: { count: 8, directed: "undirected", weighted: "unweighted", start: 3, edges: "2 4, 2 5, 6 7, 6 5, 6 2, 6 4, 7 4, 1 6, 3 7, 3 1, 3 0" },
-  ch7dfs: { count: 8, directed: "undirected", weighted: "unweighted", start: 7, edges: "2 5, 1 2, 0 2, 0 1, 4 0, 7 5, 7 6, 7 4, 7 3" },
+  fig5: {
+    count: 14, directed: "undirected", weightMode: "unweighted", showLabels: true, start: 0,
+    edges: "0 1, 1 2, 1 3, 2 3, 2 4, 2 6, 2 7, 3 4, 5 6, 5 8, 8 9, 9 10, 11 12, 12 13",
+    positions: [
+      [48, 225], [108, 130], [186, 178], [116, 268], [218, 286],
+      [252, 92], [292, 186], [286, 272], [358, 140], [412, 102], [456, 170],
+      [496, 286], [562, 232], [546, 326],
+    ],
+  },
+  fig6: {
+    count: 14, directed: "directed", weightMode: "unweighted", showLabels: true, start: 0,
+    edges: "0 1, 1 2, 1 3, 2 6, 2 7, 3 2, 3 4, 4 2, 5 8, 6 5, 8 9, 10 9, 11 12, 12 13",
+    positions: [
+      [48, 225], [108, 130], [186, 178], [116, 268], [218, 286],
+      [252, 92], [292, 186], [286, 272], [358, 140], [412, 102], [456, 170],
+      [496, 286], [562, 232], [546, 326],
+    ],
+  },
+  fig8: {
+    count: 8, directed: "directed", weightMode: "vertex-edge", showLabels: true, start: 0,
+    vertexWeights: "6, 3, 1, 2, 5, 2, 9, 1",
+    edges: "0 1 5, 1 2 1, 1 3 3, 2 3 2, 2 4 9, 2 6 7, 2 7 2, 4 3 5, 5 6 4",
+    positions: [
+      [78, 188], [194, 96], [306, 182], [206, 304],
+      [352, 336], [428, 92], [508, 188], [496, 302],
+    ],
+  },
+  table6: {
+    count: 5, directed: "directed", weightMode: "edge", showLabels: true, start: 0,
+    edges: "0 1 4, 0 2 6, 1 0 2, 1 2 1, 1 3 9, 2 1 2, 3 2 3, 3 4 6, 4 0 1, 4 2 5",
+    positions: [
+      [104, 212], [208, 76], [438, 152], [224, 314], [488, 314],
+    ],
+  },
+  ch7bfs: {
+    count: 8, directed: "undirected", weightMode: "unweighted", showLabels: false, start: 3,
+    edges: "2 4, 2 5, 6 7, 6 5, 6 2, 6 4, 7 4, 1 6, 3 7, 3 1, 3 0",
+    positions: [
+      [108, 78], [224, 78], [376, 78], [108, 198],
+      [496, 198], [224, 276], [376, 276], [300, 354],
+    ],
+  },
+  ch7dfs: {
+    count: 8, directed: "undirected", weightMode: "unweighted", showLabels: false, start: 7,
+    edges: "2 5, 1 2, 0 2, 0 1, 4 0, 7 6, 7 5, 7 4, 7 3",
+    positions: [
+      [308, 66], [198, 134], [412, 134], [100, 212],
+      [518, 212], [218, 278], [412, 278], [308, 344],
+    ],
+  },
+  ch7t4: {
+    count: 8, directed: "undirected", weightMode: "unweighted", showLabels: true, start: 0,
+    edges: "0 1, 0 2, 1 2, 1 3, 2 3, 2 4, 2 6, 2 7, 3 4, 4 7, 5 6",
+    positions: [
+      [78, 192], [194, 96], [306, 182], [206, 302],
+      [348, 336], [428, 92], [508, 188], [496, 302],
+    ],
+  },
+  default: { count: 6, directed: "undirected", weightMode: "unweighted", showLabels: false, start: 0, edges: "0 1, 0 2, 1 3, 1 4, 2 4, 3 5" },
+  disconnected: { count: 6, directed: "undirected", weightMode: "unweighted", showLabels: false, start: 0, edges: "0 1, 1 2, 0 2, 3 4" },
 };
+
+const graphModeGroups = [
+  { label: "Representations", modes: ["matrix", "list", "incidence"] },
+  { label: "Traversals", modes: ["bfs", "dfs", "stack"] },
+  { label: "Ch. 7 Lab Problems", modes: ["lab1Count", "lab2Convert", "lab3Max", "lab4InSum"] },
+];
 
 const graphModes = {
-  matrix: ["Adjacency matrix", "N × N 2D array: store 1 (or weight) at [src][dest]. 0 means no edge.", "O(V²) storage"],
-  list: ["Adjacency list", "O(1) prepend at head. Unweighted uses AdjNode; weighted uses Edge + traversal-ready GraphNode.", "O(V + E) storage"],
-  incidence: ["Incidence matrix", "M × N matrix: rows are edges (0..M-1) and columns are vertices (0..N-1). Directed uses +w at src and -w at dest.", "O(V × E) storage"],
-  bfs: ["BFS · queue", "Explore layer by layer with a FIFO queue, visited, and parent tracking.", "O(V + E)"],
-  dfs: ["DFS · recursion", "Follow one branch recursively on the Call Stack and record discovery/finish times.", "O(V + E)"],
-  stack: ["DFS · stack", "Push neighbors onto an explicit Stack and pop the last one pushed.", "O(V + E)"],
+  matrix: ["Adjacency matrix", "N × N 2D array: store 1 (or weight) at [src][dest]. 0 (or null/∞) means no edge.", "O(V²) space"],
+  list: ["Adjacency list", "O(1) prepend at head. Unweighted uses AdjNode; weighted uses Edge + traversal-ready GraphNode.", "O(V + E) space"],
+  incidence: ["Incidence matrix (§7.3.3)", "M × N grid: rows are edges (0..M-1), columns are vertices (0..N-1). Directed uses +w at src and -w at dest.", "O(V × E) space"],
+  bfs: ["BFS · queue", "Explore layer by layer with a FIFO queue, visited[], and parent[] for shortest unweighted paths.", "O(V + E) / O(V²)"],
+  dfs: ["DFS · recursion", "Follow one branch recursively on the Call Stack with discovery/finish times (1..2V) and blue/red edges.", "O(V + E) / O(V²)"],
+  stack: ["DFS · stack", "Push neighbors onto an explicit Stack (LIFO); compare exact order against Recursive DFS.", "O(V + E) / O(V²)"],
+  lab1Count: ["Lab 1 · Count edges (Matrix)", "Scan every matrix cell separating diagonal self-loops from off-diagonal entries.", "O(V²) time"],
+  lab2Convert: ["Lab 2 · Matrix → Adj List", "Step cell-by-cell through matrix[i][j] and prepend nodes into adjList[i] whenever non-zero.", "O(V²) time"],
+  lab3Max: ["Lab 3 · Max degree / Out-weight sum", "Compare List, Matrix, and Incidence implementations to find the vertex with maximum degree or outgoing weight sum.", "O(V+E) / O(V²) / O(VE)"],
+  lab4InSum: ["Lab 4 · Max incoming weight (List)", "Exam twist: one outgoing list is not enough — scan all chains once to populate inSum[] in O(V + E).", "O(V + E) time"],
 };
 
-function graphInput(count, source, directed, weighted, startVertex = 0) {
-  if (!Number.isInteger(count) || count < 1 || count > 12) throw Error("Use 1–12 vertices.");
+function defaultCircularPositions(count) {
+  const cx = 310, cy = 200, rx = count > 10 ? 250 : 216, ry = count > 10 ? 150 : 138;
+  return Array.from({ length: count }, (_, index) => {
+    const angle = (index / count - .25) * Math.PI * 2;
+    return [Math.round(cx + rx * Math.cos(angle)), Math.round(cy + ry * Math.sin(angle))];
+  });
+}
+
+function graphVertexLabel(i, graph) {
+  return graph.showLabels ? String.fromCharCode(97 + i) : String(i);
+}
+
+function graphInput(count, source, directed, weightMode, startVertex = 0, vWeightsStr = "", customPositions = null, showLabels = false) {
+  if (!Number.isInteger(count) || count < 1 || count > 16) throw Error("Use 1–16 vertices.");
   if (!Number.isInteger(startVertex) || startVertex < 0 || startVertex >= count) {
     throw Error("Start vertex must be between 0 and " + (count - 1) + ".");
   }
+  const mode = weightMode === true ? "edge" : weightMode === false ? "unweighted" : (weightMode || "unweighted");
+  const weighted = mode !== "unweighted";
+  const hasVertexWeights = mode === "vertex-edge";
   const seen = new Set();
   const edges = source.trim() ? source.split(/[\n,;]+/).filter(part => part.trim()).map(part => {
     const tokens = part.trim().split(/\s+/);
@@ -2146,38 +2341,67 @@ function graphInput(count, source, directed, weighted, startVertex = 0) {
     seen.add(id);
     return { from, to, weight };
   }) : [];
-  return { count, edges, directed, weighted, startVertex };
+  const rawVW = vWeightsStr.trim() ? vWeightsStr.split(/[\s,;]+/).filter(Boolean) : [];
+  const vertexWeights = Array.from({ length: count }, (_, i) => {
+    if (!hasVertexWeights) return 1;
+    if (i >= rawVW.length) return 1;
+    if (!/^-?\d+$/.test(rawVW[i])) throw Error("Vertex weights must be integers.");
+    const val = Number(rawVW[i]);
+    if (val < -2147483648 || val > 2147483647) throw Error("A vertex weight must fit in a Java int.");
+    return val;
+  });
+  const labels = Array.from({ length: count }, (_, i) => String.fromCharCode(97 + i));
+  const positions = Array.isArray(customPositions) && customPositions.length === count
+    ? customPositions.map(([x, y]) => [x, y])
+    : defaultCircularPositions(count);
+  return { count, edges, directed, weighted, hasVertexWeights, weightMode: mode, vertexWeights, labels, showLabels, startVertex, positions };
 }
 
-function graphMethods(mode, graph = { directed: false, weighted: false }) {
-  const { weighted } = graph;
+function graphMethods(mode, graph = { directed: false, weighted: false, hasVertexWeights: false }, opts = {}) {
+  const { weighted, hasVertexWeights } = graph;
+  const travRep = opts.travRep || "list";
+  const outerLoop = opts.outerLoop !== false;
+  const autoReset = opts.autoReset !== false;
+  const breakVisited = Boolean(opts.breakVisited);
+  const lab3Metric = opts.lab3Metric || (weighted ? "weightSum" : "degree");
   const valExpr = weighted ? "weight" : "1";
-  const matrix = `private int[][] matrix;
+
+  const matrix = `private int[][] matrix;${hasVertexWeights ? "\nprivate int[] nodeWeight;" : ""}
 private int numVertices;
 private boolean isDirected;
 
 public AdjacencyMatrixGraph(int numVertices, boolean isDirected) {
     this.numVertices = numVertices;
     this.isDirected = isDirected;
-init|    this.matrix = new int[numVertices][numVertices]; // All 0
+init|    this.matrix = new int[numVertices][numVertices]; // All 0${hasVertexWeights ? "\n    this.nodeWeight = new int[numVertices];" : ""}
 }
 
 public void addEdge(int src, int dest${weighted ? ", int weight" : ""}) {
 write|    matrix[src][dest] = ${valExpr};
-mirror|    if (!isDirected) matrix[dest][src] = ${valExpr};
+mirror|    if (!isDirected) {
+        matrix[dest][src] = ${valExpr};
+    }
 }`;
+
   const incidence = `public IncidenceMatrixGraph(int numEdges, int numVertices) {
 init|    this.incMatrix = new int[numEdges][numVertices]; // All 0
 }
 
 static void addEdge(int[][] incMatrix, int edgeIdx, int src, int dest, int weight, boolean isDirected) {
 incSrc|    incMatrix[edgeIdx][src] = weight;
-incDest|    incMatrix[edgeIdx][dest] = isDirected ? -weight : weight;
+    if (isDirected) {
+incDestDirected|        incMatrix[edgeIdx][dest] = -weight;
+    } else {
+incDestUndirected|        incMatrix[edgeIdx][dest] = weight;
+    }
 }`;
+
   const unweightedList = `class AdjNode {
     int vertex;
     AdjNode next;
-    AdjNode(int vertex) { this.vertex = vertex; }
+    AdjNode(int vertex) {
+        this.vertex = vertex;
+    }
 }
 
 private AdjNode[] adjList;
@@ -2198,25 +2422,37 @@ mirrorLink|        node2.next = adjList[dest];
 mirrorHead|        adjList[dest] = node2;
     }
 }`;
+
   const weightedList = `class Edge {
-    int src, dest, weight;
+    int src;
+    int dest;
+    int weight;
     Edge next;
     Edge(int src, int dest, int weight) {
-        this.src = src; this.dest = dest; this.weight = weight;
+        this.src = src;
+        this.dest = dest;
+        this.weight = weight;
     }
 }
 
 class GraphNode {
-    int id, parent = -1;
+    int id;
+    String label;
+    int nodeWeight;
+    int parent = -1;
     boolean visited;
     Edge head;
-    GraphNode(int id) { this.id = id; }
+    GraphNode(int id, String label, int nodeWeight) {
+        this.id = id;
+        this.label = label;
+        this.nodeWeight = nodeWeight;
+    }
 }
 
 private GraphNode[] vertices;
 private boolean isDirected;
 
-public WeightedGraph(int numVertices, boolean isDirected) {
+public WeightedAdjListGraph(int numVertices, boolean isDirected) {
     this.isDirected = isDirected;
 init|    this.vertices = new GraphNode[numVertices]; // 0..V-1 initialized
 }
@@ -2231,95 +2467,809 @@ mirrorLink|        e2.next = vertices[dest].head;
 mirrorHead|        vertices[dest].head = e2;
     }
 }`;
+
   if (mode === "matrix") return lessonRows(matrix);
   if (mode === "incidence") return lessonRows(incidence);
   if (mode === "list") return lessonRows(weighted ? weightedList : unweightedList);
 
-  const fifo = mode === "bfs", recursive = mode === "dfs";
-  const name = fifo ? "bfs" : recursive ? "dfs" : "dfsStack";
-  const models = recursive ? `static class Edge {
-    int src, dest, weight;
-    Edge next;
-    Edge(int src, int dest, int weight) {
-        this.src = src; this.dest = dest; this.weight = weight;
-    }
-}
-
-static class GraphNode {
-    int id, parent = -1, startTime, endTime;
-    boolean visited;
-    Edge head;
-    GraphNode(int id) { this.id = id; }
-}` : `static class Edge {
-    int src, dest, weight;
-    Edge next;
-    Edge(int src, int dest, int weight) {
-        this.src = src; this.dest = dest; this.weight = weight;
-    }
-}
-
-static class GraphNode {
-    int id, parent = -1;
-    boolean visited;
-    Edge head;
-    GraphNode(int id) { this.id = id; }
-}`;
-  const traverse = `static void resetTraversalState(GraphNode[] nodes) {
-reset|    for (GraphNode node : nodes) { node.visited = false; node.parent = -1; }
-}
-
-static void traverse(GraphNode[] nodes, int startVertex) {
-    resetTraversalState(nodes);
-    for (int offset = 0; offset < nodes.length; offset++) {
-        int v = (startVertex + offset) % nodes.length;
-component|        if (!nodes[v].visited) ${name}(nodes, v);
-    }
-}`;
-  const method = recursive ? `static int timer = 0;
-
-static void dfs(GraphNode[] nodes, int vertex) {
-mark|    nodes[vertex].visited = true;
-startTime|    nodes[vertex].startTime = ++timer;
-visit|    System.out.print(vertex + " ");
-neighbors|    for (Edge e = nodes[vertex].head; e != null; e = e.next) {
-check|        if (!nodes[e.dest].visited) {
-parent|            nodes[e.dest].parent = vertex;
-recurse|            dfs(nodes, e.dest);
-        }
-    }
-endTime|    nodes[vertex].endTime = ++timer;
-}` : `static void ${name}(GraphNode[] nodes, int start) {
-    int[] ${fifo ? "queue" : "stack"} = new int[nodes.length];
-    ${fifo ? "int front = 0, rear = 0;" : "int top = 0;"}
-startMark|    nodes[start].visited = true;
-startAdd|    ${fifo ? "queue[rear++]" : "stack[top++]"} = start;
-    while (${fifo ? "front < rear" : "top > 0"}) {
-take|        int vertex = ${fifo ? "queue[front++]" : "stack[--top]"};
-visit|        System.out.print(vertex + " ");
-neighbors|        for (Edge e = nodes[vertex].head; e != null; e = e.next) {
-check|            if (!nodes[e.dest].visited) {
-mark|                nodes[e.dest].visited = true;
-parent|                nodes[e.dest].parent = vertex;
-add|                ${fifo ? "queue[rear++]" : "stack[top++]"} = e.dest;
+  if (mode === "lab1Count") {
+    return lessonRows(`static int countEdgesMatrix(int[][] matrix, boolean isDirected) {
+init|    int offDiag = 0;
+    int selfLoops = 0;
+    for (int i = 0; i < matrix.length; i++) {
+        for (int j = 0; j < matrix.length; j++) {
+scan|            if (matrix[i][j] != 0) {
+diag|                if (i == j) {
+                    selfLoops++;
+                } else {
+offDiag|                    offDiag++;
+                }
             }
         }
     }
+    if (isDirected) {
+doneDirected|        return offDiag + selfLoops;       // Directed: each edge is stored once
+    } else {
+doneUndirected|        return (offDiag / 2) + selfLoops; // Undirected: off-diagonal edges stored twice
+    }
+}`);
+  }
+
+  if (mode === "lab2Convert") {
+    const cls = weighted ? "Edge" : "AdjNode";
+    const ctor = weighted ? "new Edge(i, j, matrix[i][j])" : "new AdjNode(j)";
+    return lessonRows(`static ${cls}[] matrixToAdjList(int[][] matrix) {
+init|    int n = matrix.length;
+    ${cls}[] adjList = new ${cls}[n];
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+scan|            if (matrix[i][j] != 0) {
+prepend|                ${cls} node = ${ctor};
+                node.next = adjList[i];
+                adjList[i] = node; // O(1) prepend
+            }
+        }
+    }
+done|    return adjList;
+}`);
+  }
+
+  if (mode === "lab3Max") {
+    const sum = lab3Metric === "weightSum";
+    if (travRep === "matrix") {
+      return lessonRows(`static int max${sum ? "OutWeightSum" : "Degree"}Matrix(int[][] matrix) {
+init|    int bestVertex = -1;
+    int maxVal = Integer.MIN_VALUE;
+    for (int i = 0; i < matrix.length; i++) {
+row|        int current = 0;
+        for (int j = 0; j < matrix.length; j++) {
+scan|            if (matrix[i][j] != 0) {
+                current += ${sum ? "matrix[i][j]" : "1"};
+            }
+        }
+best|        if (current > maxVal) {
+            maxVal = current;
+            bestVertex = i;
+        }
+    }
+done|    return bestVertex; // maxVal holds highest ${sum ? "outgoing weight sum" : "out-degree"}
+}`);
+    }
+    if (travRep === "incidence") {
+      return lessonRows(`static int max${sum ? "OutWeightSum" : "Degree"}Incidence(int[][] inc, int numVertices, boolean isDirected) {
+init|    int bestVertex = -1;
+    int maxVal = Integer.MIN_VALUE;
+    for (int v = 0; v < numVertices; v++) {
+row|        int current = 0;
+        for (int e = 0; e < inc.length; e++) {
+            if (isDirected) {
+scanDirected|                if (inc[e][v] > 0) {
+                    current += ${sum ? "inc[e][v]" : "1"};
+                }
+            } else {
+scanUndirected|                if (inc[e][v] != 0) {
+                    current += ${sum ? "inc[e][v]" : "1"};
+                }
+            }
+        }
+best|        if (current > maxVal) {
+            maxVal = current;
+            bestVertex = v;
+        }
+    }
+done|    return bestVertex;
+}`);
+    }
+    return lessonRows(`static int max${sum ? "OutWeightSum" : "Degree"}List(GraphNode[] nodes) {
+init|    int bestVertex = -1;
+    int maxVal = Integer.MIN_VALUE;
+    for (int i = 0; i < nodes.length; i++) {
+row|        int current = 0;
+        for (Edge e = nodes[i].head; e != null; e = e.next) {
+scan|            current += ${sum ? "e.weight" : "1"};
+        }
+best|        if (current > maxVal) {
+            maxVal = current;
+            bestVertex = i;
+        }
+    }
+done|    return bestVertex;
+}`);
+  }
+
+  if (mode === "lab4InSum") {
+    return lessonRows(`static int maxIncomingWeightVertexList(GraphNode[] nodes) {
+init|    int[] inSum = new int[nodes.length];
+    for (int u = 0; u < nodes.length; u++) {
+row|        for (Edge e = nodes[u].head; e != null; e = e.next) {
+accum|            inSum[e.dest] += e.weight; // O(V + E) single pass
+        }
+    }
+    int bestVertex = 0;
+    for (int v = 1; v < nodes.length; v++) {
+best|        if (inSum[v] > inSum[bestVertex]) {
+            bestVertex = v;
+        }
+    }
+done|    return bestVertex;
+}`);
+  }
+
+  // Traversals: bfs / dfs / stack (List O(V+E) or Matrix O(V²))
+  const fifo = mode === "bfs", recursive = mode === "dfs";
+  const isMat = travRep === "matrix";
+  const name = fifo ? "bfs" : recursive ? "dfs" : "dfsStack";
+  const dataParam = isMat ? "int[][] matrix" : "GraphNode[] nodes";
+  const lenExpr = isMat ? "matrix.length" : "nodes.length";
+  const visCheck = isMat ? "visited[v]" : "nodes[v].visited";
+  const nbrLoop = isMat
+    ? `for (int nb = 0; nb < ${lenExpr}; nb++) {\n        if (matrix[vertex][nb] != 0) {`
+    : `for (Edge e = nodes[vertex].head; e != null; e = e.next) {\n        int nb = e.dest;`;
+  const nbrClose = isMat ? "        }\n    }" : "    }";
+  const nbrVis = isMat ? "visited[nb]" : "nodes[nb].visited";
+  const nbrParent = isMat ? "parent[nb] = vertex;" : "nodes[nb].parent = vertex;";
+  const vMark = isMat ? "visited[vertex] = true;" : "nodes[vertex].visited = true;";
+  const sMark = isMat ? "visited[start] = true;" : "nodes[start].visited = true;";
+  const nbMark = isMat ? "visited[nb] = true;" : "nodes[nb].visited = true;";
+  const stLine = isMat ? "startTime[vertex] = ++timer;" : "nodes[vertex].startTime = ++timer;";
+  const etLine = isMat ? "endTime[vertex] = ++timer;" : "nodes[vertex].endTime = ++timer;";
+
+  const resetBlock = autoReset
+    ? `reset|    for (int i = 0; i < ${lenExpr}; i++) {\n        ${isMat ? "visited[i] = false;\n        parent[i] = -1;" : "nodes[i].visited = false;\n        nodes[i].parent = -1;"}\n    }`
+    : `stale|    // resetTraversalState() SKIPPED — visited[] stays stale!`;
+
+  const outerBlock = outerLoop
+    ? `    for (int offset = 0; offset < ${lenExpr}; offset++) {
+        int v = (startVertex + offset) % ${lenExpr};
+component|        if (!${visCheck}) {
+            ${name}(${isMat ? "matrix, visited, parent" : "nodes"}, v);
+        }
+    }`
+    : `component|    ${name}(${isMat ? "matrix, visited, parent" : "nodes"}, startVertex); // Outer loop OFF`;
+
+  const header = `static void traverse(${dataParam}${isMat ? ", boolean[] visited, int[] parent" : ""}, int startVertex) {
+${resetBlock}
+${outerBlock}
 }`;
-  return lessonRows([traverse, method, models].join("\n\n"));
+
+  let method = "";
+  if (recursive) {
+    if (breakVisited) {
+      method = `static int timer = 0;
+
+static void dfs(${dataParam}${isMat ? ", boolean[] visited, int[] parent" : ""}, int vertex) {
+mark|    ${vMark} // (written, NEVER checked!)
+startTime|    ${stLine}
+visit|    System.out.print(vertex + " ");
+neighbors|    ${nbrLoop}
+check|        // BUG: missing if (!${nbrVis}) guard!
+parent|        ${nbrParent}
+recurse|        dfs(${isMat ? "matrix, visited, parent" : "nodes"}, nb);
+${nbrClose}
+overflow|    // StackOverflowError / Infinite Loop Detected!
+}`;
+    } else {
+      method = `static int timer = 0;
+
+static void dfs(${dataParam}${isMat ? ", boolean[] visited, int[] parent" : ""}, int vertex) {
+mark|    ${vMark}
+startTime|    ${stLine}
+visit|    System.out.print(vertex + " ");
+neighbors|    ${nbrLoop}
+check|        if (!${nbrVis}) {
+parent|            ${nbrParent}
+recurse|            dfs(${isMat ? "matrix, visited, parent" : "nodes"}, nb);
+        }
+${nbrClose}
+endTime|    ${etLine}
+}`;
+    }
+  } else {
+    const struct = fifo ? "queue" : "stack";
+    const vars = fifo ? "int front = 0;\n    int rear = 0;" : "int top = 0;";
+    const addExpr = fifo ? "queue[rear++]" : "stack[top++]";
+    const takeExpr = fifo ? "queue[front++]" : "stack[--top]";
+    const cond = fifo ? "front < rear" : "top > 0";
+    if (breakVisited) {
+      method = `static void ${name}(${dataParam}${isMat ? ", boolean[] visited, int[] parent" : ""}, int start) {
+    int[] ${struct} = new int[${lenExpr} * 4];
+    ${vars}
+startMark|    ${sMark}
+startAdd|    ${addExpr} = start;
+    while (${cond}) {
+take|        int vertex = ${takeExpr};
+visit|        System.out.print(vertex + " ");
+neighbors|        ${nbrLoop}
+check|            // BUG: missing if (!${nbrVis}) guard!
+mark|            ${nbMark}
+parent|            ${nbrParent}
+add|            ${addExpr} = nb;
+    ${nbrClose}
+overflow|        // Infinite Loop Detected!
+    }
+}`;
+    } else {
+      method = `static void ${name}(${dataParam}${isMat ? ", boolean[] visited, int[] parent" : ""}, int start) {
+    int[] ${struct} = new int[${lenExpr}];
+    ${vars}
+startMark|    ${sMark}
+startAdd|    ${addExpr} = start;
+    while (${cond}) {
+take|        int vertex = ${takeExpr};
+visit|        System.out.print(vertex + " ");
+neighbors|        ${nbrLoop}
+check|            if (!${nbrVis}) {
+mark|                ${nbMark}
+parent|                ${nbrParent}
+add|                ${addExpr} = nb;
+            }
+    ${nbrClose}
+    }
+}`;
+    }
+  }
+
+  return lessonRows([header, method].join("\n\n"));
 }
 
-function runGraph(mode, graph) {
+function graphReferenceTabs(graph) {
+  const { count, edges, directed, weighted, startVertex, vertexWeights, labels } = graph;
+  const eArgsW = e => `${e.from}, ${e.to}, ${e.weight}`;
+  const eArgsU = e => `${e.from}, ${e.to}`;
+  const vwList = vertexWeights.join(", ");
+  const lblList = labels.map(l => `"${l}"`).join(", ");
+
+  const adjMatrixJava = `public class AdjacencyMatrixGraph {
+    private int[][] matrix;
+    private int[] nodeWeight;
+    private int numVertices;
+    private boolean isDirected;
+
+    public AdjacencyMatrixGraph(int numVertices, boolean isDirected) {
+        this.numVertices = numVertices;
+        this.isDirected = isDirected;
+        this.matrix = new int[numVertices][numVertices];
+        this.nodeWeight = new int[numVertices];
+    }
+
+    public void setVertexWeight(int v, int weight) {
+        if (isValid(v)) nodeWeight[v] = weight;
+    }
+
+    public void addEdge(int src, int dest) {
+        addEdge(src, dest, 1);
+    }
+
+    public void addEdge(int src, int dest, int weight) {
+        if (!isValid(src) || !isValid(dest)) return;
+        matrix[src][dest] = weight;
+        if (!isDirected) matrix[dest][src] = weight;
+    }
+
+    public void removeEdge(int src, int dest) {
+        if (!isValid(src) || !isValid(dest)) return;
+        matrix[src][dest] = 0;
+        if (!isDirected) matrix[dest][src] = 0;
+    }
+
+    public boolean hasEdge(int src, int dest) {
+        if (!isValid(src) || !isValid(dest)) {
+            return false;
+        }
+        return matrix[src][dest] != 0; // O(1) lookup
+    }
+
+    public int getOutDegree(int v) {
+        if (!isValid(v)) return -1;
+        int deg = 0;
+        for (int c = 0; c < numVertices; c++) {
+            if (matrix[v][c] != 0) deg++;
+        }
+        return deg;
+    }
+
+    public int getInDegree(int v) {
+        if (!isValid(v)) return -1;
+        int deg = 0;
+        for (int r = 0; r < numVertices; r++) {
+            if (matrix[r][v] != 0) deg++;
+        }
+        return deg;
+    }
+
+    public void printMatrix() {
+        for (int i = 0; i < numVertices; i++) {
+            System.out.print("v" + i + ": ");
+            for (int j = 0; j < numVertices; j++) System.out.printf("%3d", matrix[i][j]);
+            System.out.println();
+        }
+    }
+
+    private boolean isValid(int v) {
+        return v >= 0 && v < numVertices;
+    }
+
+    public static void main(String[] args) {
+        AdjacencyMatrixGraph g = new AdjacencyMatrixGraph(${count}, ${directed});
+${edges.map(e => `        g.addEdge(${weighted ? eArgsW(e) : eArgsU(e)});`).join("\n") || "        // No edges"}
+        g.printMatrix();
+    }
+}
+`;
+
+  const unwListJava = `class AdjNode {
+    int vertex;
+    AdjNode next;
+
+    AdjNode(int vertex) {
+        this.vertex = vertex;
+    }
+}
+
+public class UnweightedAdjListGraph {
+    private AdjNode[] adjList;
+    private boolean isDirected;
+
+    public UnweightedAdjListGraph(int numVertices, boolean isDirected) {
+        this.isDirected = isDirected;
+        this.adjList = new AdjNode[numVertices];
+    }
+
+    public void addEdge(int src, int dest) {
+        if (src < 0 || src >= adjList.length || dest < 0 || dest >= adjList.length) return;
+        AdjNode node1 = new AdjNode(dest);
+        node1.next = adjList[src];
+        adjList[src] = node1; // O(1) head prepend
+
+        if (!isDirected && src != dest) { // Guard against duplicate self-loop
+            AdjNode node2 = new AdjNode(src);
+            node2.next = adjList[dest];
+            adjList[dest] = node2;
+        }
+    }
+
+    public void removeEdge(int src, int dest) {
+        adjList[src] = deleteNode(adjList[src], dest);
+        if (!isDirected && src != dest) {
+            adjList[dest] = deleteNode(adjList[dest], src);
+        }
+    }
+
+    private AdjNode deleteNode(AdjNode head, int target) {
+        if (head == null) return null;
+        if (head.vertex == target) return head.next;
+        AdjNode curr = head;
+        while (curr.next != null) {
+            if (curr.next.vertex == target) {
+                curr.next = curr.next.next;
+                break;
+            }
+            curr = curr.next;
+        }
+        return head;
+    }
+
+    public boolean hasEdge(int src, int dest) {
+        for (AdjNode curr = adjList[src]; curr != null; curr = curr.next) {
+            if (curr.vertex == dest) return true;
+        }
+        return false;
+    }
+
+    public void printList() {
+        for (int i = 0; i < adjList.length; i++) {
+            System.out.print(i + " -> ");
+            for (AdjNode curr = adjList[i]; curr != null; curr = curr.next) {
+                System.out.print(curr.vertex + " -> ");
+            }
+            System.out.println("null");
+        }
+    }
+
+    public static void main(String[] args) {
+        UnweightedAdjListGraph g = new UnweightedAdjListGraph(${count}, ${directed});
+${edges.map(e => `        g.addEdge(${eArgsU(e)});`).join("\n") || "        // No edges"}
+        g.printList();
+    }
+}
+`;
+
+  const wListJava = `class Edge {
+    int src, dest, weight;
+    Edge next;
+
+    Edge(int src, int dest, int weight) {
+        this.src = src;
+        this.dest = dest;
+        this.weight = weight;
+    }
+}
+
+class GraphNode {
+    int id, nodeWeight, parent = -1, startTime, endTime;
+    String label;
+    boolean visited;
+    Edge head;
+
+    GraphNode(int id, String label, int nodeWeight) {
+        this.id = id;
+        this.label = label;
+        this.nodeWeight = nodeWeight;
+    }
+}
+
+public class WeightedAdjListGraph {
+    private GraphNode[] vertices;
+    private boolean isDirected;
+
+    public WeightedAdjListGraph(int numVertices, boolean isDirected) {
+        this.isDirected = isDirected;
+        this.vertices = new GraphNode[numVertices];
+        for (int i = 0; i < numVertices; i++) {
+            vertices[i] = new GraphNode(i, String.valueOf((char) ('a' + i)), 1);
+        }
+    }
+
+    public void setVertex(int id, String label, int nodeWeight) {
+        if (id >= 0 && id < vertices.length) {
+            vertices[id] = new GraphNode(id, label, nodeWeight);
+        }
+    }
+
+    public void addEdge(int src, int dest, int weight) {
+        Edge e1 = new Edge(src, dest, weight);
+        e1.next = vertices[src].head;
+        vertices[src].head = e1; // O(1) prepend
+
+        if (!isDirected && src != dest) {
+            Edge e2 = new Edge(dest, src, weight);
+            e2.next = vertices[dest].head;
+            vertices[dest].head = e2;
+        }
+    }
+
+    public void resetTraversalState() {
+        for (int i = 0; i < vertices.length; i++) {
+            vertices[i].visited = false;
+            vertices[i].parent = -1;
+            vertices[i].startTime = 0;
+            vertices[i].endTime = 0;
+        }
+    }
+
+    public void printGraph() {
+        for (int i = 0; i < vertices.length; i++) {
+            GraphNode v = vertices[i];
+            System.out.print(v.label + "(" + v.id + ", w=" + v.nodeWeight + ") -> ");
+            for (Edge e = v.head; e != null; e = e.next) {
+                System.out.print("<" + e.src + "," + e.dest + ",w=" + e.weight + "> -> ");
+            }
+            System.out.println("null");
+        }
+    }
+
+    public static void main(String[] args) {
+        WeightedAdjListGraph g = new WeightedAdjListGraph(${count}, ${directed});
+        String[] labels = { ${lblList} };
+        int[] vw = { ${vwList} };
+        for (int i = 0; i < labels.length; i++) g.setVertex(i, labels[i], vw[i]);
+${edges.map(e => `        g.addEdge(${e.from}, ${e.to}, ${weighted ? e.weight : 1});`).join("\n") || "        // No edges"}
+        g.printGraph();
+    }
+}
+`;
+
+  const travJava = `public class GraphTraversals {
+    static class Edge {
+        int src, dest, weight;
+        Edge next;
+        Edge(int src, int dest, int weight) { this.src = src; this.dest = dest; this.weight = weight; }
+    }
+
+    static class GraphNode {
+        int id, parent = -1, startTime, endTime;
+        boolean visited;
+        Edge head;
+        GraphNode(int id) { this.id = id; }
+    }
+
+    static int timer = 0;
+
+    static void addEdge(GraphNode[] nodes, int[][] matrix, int src, int dest, int w, boolean directed) {
+        Edge e1 = new Edge(src, dest, w);
+        e1.next = nodes[src].head;
+        nodes[src].head = e1;
+        matrix[src][dest] = w;
+        if (!directed && src != dest) {
+            Edge e2 = new Edge(dest, src, w);
+            e2.next = nodes[dest].head;
+            nodes[dest].head = e2;
+            matrix[dest][src] = w;
+        }
+    }
+
+    static void resetState(GraphNode[] nodes) {
+        timer = 0;
+        for (int i = 0; i < nodes.length; i++) {
+            nodes[i].visited = false;
+            nodes[i].parent = -1;
+            nodes[i].startTime = 0;
+            nodes[i].endTime = 0;
+        }
+    }
+
+    // BFS using Adjacency List — O(V + E)
+    static void bfsList(GraphNode[] nodes, int start) {
+        int[] queue = new int[nodes.length];
+        int front = 0, rear = 0;
+        nodes[start].visited = true;
+        queue[rear++] = start;
+        while (front < rear) {
+            int u = queue[front++];
+            System.out.print(u + " ");
+            for (Edge e = nodes[u].head; e != null; e = e.next) {
+                if (!nodes[e.dest].visited) {
+                    nodes[e.dest].visited = true;
+                    nodes[e.dest].parent = u;
+                    queue[rear++] = e.dest;
+                }
+            }
+        }
+    }
+
+    // BFS using Adjacency Matrix — O(V^2)
+    static void bfsMatrix(int[][] matrix, boolean[] visited, int[] parent, int start) {
+        int[] queue = new int[matrix.length];
+        int front = 0, rear = 0;
+        visited[start] = true;
+        queue[rear++] = start;
+        while (front < rear) {
+            int u = queue[front++];
+            System.out.print(u + " ");
+            for (int v = 0; v < matrix.length; v++) {
+                if (matrix[u][v] != 0 && !visited[v]) {
+                    visited[v] = true;
+                    parent[v] = u;
+                    queue[rear++] = v;
+                }
+            }
+        }
+    }
+
+    // Recursive DFS with timestamps — O(V + E)
+    static void dfsList(GraphNode[] nodes, int u) {
+        nodes[u].visited = true;
+        nodes[u].startTime = ++timer;
+        System.out.print(u + " ");
+        for (Edge e = nodes[u].head; e != null; e = e.next) {
+            if (!nodes[e.dest].visited) {
+                nodes[e.dest].parent = u;
+                dfsList(nodes, e.dest);
+            }
+        }
+        nodes[u].endTime = ++timer;
+    }
+
+    // Iterative Stack DFS — O(V + E)
+    static void dfsStackList(GraphNode[] nodes, int start) {
+        int[] stack = new int[nodes.length];
+        int top = 0;
+        nodes[start].visited = true;
+        stack[top++] = start;
+        while (top > 0) {
+            int u = stack[--top];
+            System.out.print(u + " ");
+            for (Edge e = nodes[u].head; e != null; e = e.next) {
+                if (!nodes[e.dest].visited) {
+                    nodes[e.dest].visited = true;
+                    nodes[e.dest].parent = u;
+                    stack[top++] = e.dest;
+                }
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        int n = ${count};
+        GraphNode[] nodes = new GraphNode[n];
+        int[][] matrix = new int[n][n];
+        for (int i = 0; i < n; i++) nodes[i] = new GraphNode(i);
+${edges.map(e => `        addEdge(nodes, matrix, ${e.from}, ${e.to}, ${weighted ? e.weight : 1}, ${directed});`).join("\n") || "        // No edges"}
+        resetState(nodes);
+        System.out.print("BFS List: ");
+        bfsList(nodes, ${startVertex});
+        System.out.println();
+
+        resetState(nodes);
+        System.out.print("DFS List: ");
+        dfsList(nodes, ${startVertex});
+        System.out.println();
+    }
+}
+`;
+
+  const practiceJava = `public class GraphPracticeProblems {
+    static class Edge {
+        int src, dest, weight;
+        Edge next;
+        Edge(int src, int dest, int weight) { this.src = src; this.dest = dest; this.weight = weight; }
+    }
+
+    static class GraphNode {
+        int id;
+        Edge head;
+        GraphNode(int id) { this.id = id; }
+    }
+
+    // Practice Problem 1: Count edges in an adjacency matrix (handles self-loops!)
+    static int countEdgesMatrix(int[][] matrix, boolean isDirected) {
+        int offDiag = 0;
+        int selfLoops = 0;
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix.length; j++) {
+                if (matrix[i][j] != 0) {
+                    if (i == j) {
+                        selfLoops++;
+                    } else {
+                        offDiag++;
+                    }
+                }
+            }
+        }
+        if (isDirected) {
+            return offDiag + selfLoops;       // Directed: each edge is stored once
+        } else {
+            return (offDiag / 2) + selfLoops; // Undirected: off-diagonal edges stored twice
+        }
+    }
+
+    // Practice Problem 2: Convert Adjacency Matrix -> Adjacency List
+    static Edge[] matrixToAdjList(int[][] matrix) {
+        int n = matrix.length;
+        Edge[] adjList = new Edge[n];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (matrix[i][j] != 0) {
+                    Edge e = new Edge(i, j, matrix[i][j]);
+                    e.next = adjList[i];
+                    adjList[i] = e;
+                }
+            }
+        }
+        return adjList;
+    }
+
+    // Practice Problem 3a/3c: Vertex with maximum out-degree (Matrix)
+    static int maxDegreeMatrix(int[][] matrix) {
+        int bestVertex = -1;
+        int maxDeg = Integer.MIN_VALUE;
+        for (int i = 0; i < matrix.length; i++) {
+            int deg = 0;
+            for (int j = 0; j < matrix.length; j++) {
+                if (matrix[i][j] != 0) {
+                    deg++;
+                }
+            }
+            if (deg > maxDeg) {
+                maxDeg = deg;
+                bestVertex = i;
+            }
+        }
+        return bestVertex;
+    }
+
+    // Practice Problem 3b/3c: Vertex with maximum outgoing edge-weight sum (List)
+    static int maxWeightSumList(GraphNode[] nodes) {
+        int bestVertex = -1;
+        int maxSum = Integer.MIN_VALUE;
+        for (int i = 0; i < nodes.length; i++) {
+            int sum = 0;
+            for (Edge e = nodes[i].head; e != null; e = e.next) {
+                sum += e.weight;
+            }
+            if (sum > maxSum) {
+                maxSum = sum;
+                bestVertex = i;
+            }
+        }
+        return bestVertex;
+    }
+
+    // Exam Twist: Vertex with maximum INCOMING edge-weight sum (List, O(V + E))
+    static int maxIncomingWeightVertexList(GraphNode[] nodes) {
+        int[] inSum = new int[nodes.length];
+        for (int u = 0; u < nodes.length; u++) {
+            for (Edge e = nodes[u].head; e != null; e = e.next) {
+                inSum[e.dest] += e.weight;
+            }
+        }
+        int bestVertex = 0;
+        for (int v = 1; v < nodes.length; v++) {
+            if (inSum[v] > inSum[bestVertex]) {
+                bestVertex = v;
+            }
+        }
+        return bestVertex;
+    }
+
+    // Helper to populate both matrix and adjacency list cleanly
+    static void addEdge(GraphNode[] nodes, int[][] matrix, int src, int dest, int w, boolean isDirected) {
+        matrix[src][dest] = w;
+        Edge e1 = new Edge(src, dest, w);
+        e1.next = nodes[src].head;
+        nodes[src].head = e1;
+        if (!isDirected && src != dest) {
+            matrix[dest][src] = w;
+            Edge e2 = new Edge(dest, src, w);
+            e2.next = nodes[dest].head;
+            nodes[dest].head = e2;
+        }
+    }
+
+    public static void main(String[] args) {
+        int n = ${count};
+        int[][] matrix = new int[n][n];
+        GraphNode[] nodes = new GraphNode[n];
+        for (int i = 0; i < n; i++) {
+            nodes[i] = new GraphNode(i);
+        }
+${edges.map(e => `        addEdge(nodes, matrix, ${e.from}, ${e.to}, ${weighted ? e.weight : 1}, ${directed});`).join("\n") || "        // No edges"}
+        System.out.println("Edges (Matrix): " + countEdgesMatrix(matrix, ${directed}));
+        System.out.println("Max degree vertex: " + maxDegreeMatrix(matrix));
+        System.out.println("Max out-weight vertex: " + maxWeightSumList(nodes));
+        System.out.println("Max in-weight vertex: " + maxIncomingWeightVertexList(nodes));
+    }
+}
+`;
+
+  return {
+    AdjacencyMatrixGraph: adjMatrixJava,
+    UnweightedAdjListGraph: unwListJava,
+    WeightedAdjListGraph: wListJava,
+    GraphTraversals: travJava,
+    GraphPracticeProblems: practiceJava,
+  };
+}
+
+function runGraph(mode, graph, opts = {}) {
+  const travRep = opts.travRep || "list";
+  const outerLoop = opts.outerLoop !== false;
+  const autoReset = opts.autoReset !== false;
+  const breakVisited = Boolean(opts.breakVisited);
+  const lab3Metric = opts.lab3Metric || (graph.weighted ? "weightSum" : "degree");
+  const persistedVisited = Array.isArray(opts.persistedVisited) && opts.persistedVisited.length === graph.count
+    ? opts.persistedVisited : null;
+
   const frames = [];
   const adjacency = Array.from({ length: graph.count }, () => []);
+  const matrix = Array.from({ length: graph.count }, () => Array(graph.count).fill(null));
   const incidence = [];
   const visitedArr = Array(graph.count).fill(false);
   const parentArr = Array(graph.count).fill(null);
   const startTimes = Array(graph.count).fill(null);
   const endTimes = Array(graph.count).fill(null);
   const treeEdges = new Set();
+  const doneEdges = new Set();
   const printed = [], pending = [];
   let timer = 0;
   let edgesAdded = 0;
+
+  function buildFullStructures() {
+    graph.edges.forEach(({ from, to, weight }, edgeIdx) => {
+      const val = graph.weighted ? weight : 1;
+      adjacency[from].unshift({ to, weight: val, edgeIdx });
+      matrix[from][to] = val;
+      if (!graph.directed && from !== to) {
+        adjacency[to].unshift({ to: from, weight: val, edgeIdx });
+        matrix[to][from] = val;
+      }
+      const row = { edgeIdx, from, to, weight: val, cols: Array(graph.count).fill(0) };
+      row.cols[from] = val;
+      row.cols[to] = graph.directed ? -val : val;
+      incidence.push(row);
+    });
+    edgesAdded = graph.edges.length;
+  }
 
   function emit(line, message, current = null, target = null, extra = {}) {
     frames.push({
@@ -2330,34 +3280,52 @@ function runGraph(mode, graph) {
       startTimes: [...startTimes],
       endTimes: [...endTimes],
       treeEdges: new Set(treeEdges),
+      doneEdges: new Set(doneEdges),
       output: [...printed],
       pending: [...pending],
       adjacency: adjacency.map(row => row.map(e => ({ ...e }))),
+      matrix: matrix.map(row => [...row]),
       incidence: incidence.map(row => ({ ...row, cols: [...row.cols] })),
       activeIncRow: extra.activeIncRow ?? null,
+      activeIncCol: extra.activeIncCol ?? null,
       activeRow: extra.activeRow ?? null,
       activeCol: extra.activeCol ?? null,
       isMirror: extra.isMirror ?? false,
       newHeadVertex: extra.newHeadVertex ?? null,
+      prependFormula: extra.prependFormula ?? "",
+      scanType: extra.scanType ?? null,
+      overflow: Boolean(extra.overflow),
+      staleNotice: extra.staleNotice ?? "",
+      unreached: extra.unreached ? [...extra.unreached] : [],
+      labState: extra.labState ? JSON.parse(JSON.stringify(extra.labState)) : null,
       edgesAdded,
     });
   }
+
+  const vName = i => graph.showLabels ? graph.labels[i] + "(" + i + ")" : String(i);
+  const representation = mode === "matrix" || mode === "list" || mode === "incidence";
+  const isLab = mode === "lab1Count" || mode === "lab2Convert" || mode === "lab3Max" || mode === "lab4InSum";
 
   if (mode === "matrix") {
     emit("init", "Allocate " + graph.count + " × " + graph.count + " matrix filled with 0 (no edges yet).");
     for (const { from, to, weight } of graph.edges) {
       const val = graph.weighted ? weight : 1;
       adjacency[from].unshift({ to, weight: val });
+      matrix[from][to] = val;
       edgesAdded++;
       emit("write", "Write " + val + " at matrix[" + from + "][" + to + "]" + (from === to ? " (self-loop on diagonal)." : "."), from, to, { activeRow: from, activeCol: to, isMirror: false });
       if (!graph.directed && from !== to) {
         adjacency[to].unshift({ to: from, weight: val });
+        matrix[to][from] = val;
         emit("mirror", "Undirected graph: mirror " + val + " at matrix[" + to + "][" + from + "].", to, from, { activeRow: to, activeCol: from, isMirror: true });
       } else {
         emit("mirror", from === to ? "Self-loop is already on diagonal matrix[" + from + "][" + to + "]." : "Directed graph: do not mirror matrix[" + to + "][" + from + "].", from, to, { activeRow: from, activeCol: to, isMirror: false });
       }
     }
-  } else if (mode === "list") {
+    return { rows: graphMethods(mode, graph, opts), frames, result: graph.edges.length + " edges stored in " + (graph.count * graph.count) + " matrix cells.", finalVisitedArr: visitedArr };
+  }
+
+  if (mode === "list") {
     emit("init", graph.weighted
       ? "Initialize GraphNode[0.." + (graph.count - 1) + "] with visited = false and head = null."
       : "Allocate adjList[0.." + (graph.count - 1) + "] with all head pointers = null.");
@@ -2365,64 +3333,218 @@ function runGraph(mode, graph) {
       const val = graph.weighted ? weight : 1;
       const edgeText = graph.weighted ? "Edge(" + from + ", " + to + ", " + val + ")" : "AdjNode(" + to + ")";
       emit("alloc", "Allocate " + edgeText + ".", from, to);
-      emit("link", "Point new node's next to current head of vertex " + from + ".", from, to);
+      emit("link", "Point new node's next to current head of " + vName(from) + ".", from, to);
       adjacency[from].unshift({ to, weight: val });
+      matrix[from][to] = val;
       edgesAdded++;
-      emit("head", "Prepend at head of vertex " + from + " in O(1).", from, to, { newHeadVertex: from });
+      emit("head", "Prepend at head of " + vName(from) + " in O(1).", from, to, {
+        newHeadVertex: from,
+        prependFormula: (graph.weighted ? "e1" : "node1") + ".next = head[" + from + "]; head[" + from + "] = " + (graph.weighted ? "e1" : "node1") + ";",
+      });
       if (!graph.directed && from !== to) {
         emit("checkMirror", "Undirected and src (" + from + ") ≠ dest (" + to + "): insert reverse edge.", to, from);
         const revText = graph.weighted ? "Edge(" + to + ", " + from + ", " + val + ")" : "AdjNode(" + from + ")";
         emit("mirrorAlloc", "Allocate reverse " + revText + ".", to, from);
-        emit("mirrorLink", "Point reverse node's next to current head of vertex " + to + ".", to, from);
+        emit("mirrorLink", "Point reverse node's next to current head of " + vName(to) + ".", to, from);
         adjacency[to].unshift({ to: from, weight: val });
-        emit("mirrorHead", "Prepend at head of vertex " + to + " in O(1).", to, from, { newHeadVertex: to });
+        matrix[to][from] = val;
+        emit("mirrorHead", "Prepend at head of " + vName(to) + " in O(1).", to, from, {
+          newHeadVertex: to,
+          prependFormula: (graph.weighted ? "e2" : "node2") + ".next = head[" + to + "]; head[" + to + "] = " + (graph.weighted ? "e2" : "node2") + ";",
+        });
       } else {
         emit("checkMirror", from === to
-          ? "Self-loop guard (src == dest): skip mirror to avoid duplicate entry."
+          ? "Self-loop guard (src == dest): skip reverse entry to avoid duplicate."
           : "Directed graph: skip reverse edge.", from, to);
       }
     }
-  } else if (mode === "incidence") {
+    return { rows: graphMethods(mode, graph, opts), frames, result: graph.edges.length + " edges stored in O(V + E) adjacency list.", finalVisitedArr: visitedArr };
+  }
+
+  if (mode === "incidence") {
     emit("init", "Allocate " + graph.edges.length + " × " + graph.count + " incidence matrix filled with 0.");
     graph.edges.forEach(({ from, to, weight }, edgeIdx) => {
       const val = graph.weighted ? weight : 1;
       adjacency[from].unshift({ to, weight: val, edgeIdx });
-      if (!graph.directed && from !== to) adjacency[to].unshift({ to: from, weight: val, edgeIdx });
+      matrix[from][to] = val;
+      if (!graph.directed && from !== to) {
+        adjacency[to].unshift({ to: from, weight: val, edgeIdx });
+        matrix[to][from] = val;
+      }
       edgesAdded++;
       const row = { edgeIdx, from, to, weight: val, cols: Array(graph.count).fill(0) };
       incidence.push(row);
       row.cols[from] = val;
-      emit("incSrc", "Edge e" + edgeIdx + ": set source column v" + from + " = " + val + ".", from, to, { activeIncRow: edgeIdx });
+      emit("incSrc", "Edge e" + edgeIdx + ": set source column v" + from + " = " + val + ".", from, to, { activeIncRow: edgeIdx, activeIncCol: from });
       row.cols[to] = graph.directed ? -val : val;
-      emit("incDest", "Edge e" + edgeIdx + ": set destination column v" + to + " = " + row.cols[to] + ".", from, to, { activeIncRow: edgeIdx });
+      emit(graph.directed ? "incDestDirected" : "incDestUndirected", "Edge e" + edgeIdx + ": set destination column v" + to + " = " + row.cols[to] + (from === to ? " (self-loop)." : "."), from, to, { activeIncRow: edgeIdx, activeIncCol: to });
     });
-  } else {
-    // Build adjacency list using O(1) prepend so traversal order matches UnweightedAdjListGraph & WeightedGraph
-    for (const { from, to, weight } of graph.edges) {
-      const val = graph.weighted ? weight : 1;
-      adjacency[from].unshift({ to, weight: val });
-      if (!graph.directed && from !== to) adjacency[to].unshift({ to: from, weight: val });
+    return { rows: graphMethods(mode, graph, opts), frames, result: graph.edges.length + " edges in " + graph.edges.length + " × " + graph.count + " incidence matrix.", finalVisitedArr: visitedArr };
+  }
+
+  if (isLab) {
+    buildFullStructures();
+    if (mode === "lab1Count") {
+      let offDiag = 0, selfLoops = 0;
+      emit("init", "Initialize offDiag = 0 and selfLoops = 0. Scanning all " + (graph.count * graph.count) + " matrix cells.", null, null, { labState: { kind: "lab1", offDiag, selfLoops, total: 0 } });
+      for (let i = 0; i < graph.count; i++) {
+        for (let j = 0; j < graph.count; j++) {
+          const val = matrix[i][j];
+          if (val !== null && val !== 0) {
+            if (i === j) {
+              selfLoops++;
+              emit("diag", "Diagonal self-loop at [" + i + "][" + j + "] = " + val + " → selfLoops = " + selfLoops + ".", i, j, { activeRow: i, activeCol: j, scanType: "diag", labState: { kind: "lab1", offDiag, selfLoops, total: graph.directed ? offDiag + selfLoops : (offDiag / 2) + selfLoops } });
+            } else {
+              offDiag++;
+              emit("offDiag", "Off-diagonal edge at [" + i + "][" + j + "] = " + val + " → offDiag = " + offDiag + ".", i, j, { activeRow: i, activeCol: j, scanType: "offDiag", labState: { kind: "lab1", offDiag, selfLoops, total: graph.directed ? offDiag + selfLoops : (offDiag / 2) + selfLoops } });
+            }
+          }
+        }
+      }
+      const total = graph.directed ? offDiag + selfLoops : (offDiag / 2) + selfLoops;
+      const formula = graph.directed ? offDiag + " + " + selfLoops + " = " + total : "(" + offDiag + " / 2) + " + selfLoops + " = " + total;
+      emit(graph.directed ? "doneDirected" : "doneUndirected", "Done! Total edges = " + formula + ".", null, null, { labState: { kind: "lab1", offDiag, selfLoops, total, formula } });
+      return { rows: graphMethods(mode, graph, opts), frames, result: "Total edges = " + total + " (" + formula + ")", finalVisitedArr: visitedArr };
     }
-    edgesAdded = graph.edges.length;
-    emit("reset", "Reset visited = false and parent = -1 for all vertices before traversal.");
+
+    if (mode === "lab2Convert") {
+      const savedAdj = adjacency.map(r => r.map(e => ({ ...e })));
+      for (let i = 0; i < graph.count; i++) adjacency[i] = [];
+      emit("init", "Allocate empty adjList[0.." + (graph.count - 1) + "] with all heads = null. Scan matrix[i][j] cell by cell.", null, null, { labState: { kind: "lab2", converted: 0 } });
+      let converted = 0;
+      for (let i = 0; i < graph.count; i++) {
+        for (let j = 0; j < graph.count; j++) {
+          const val = matrix[i][j];
+          if (val !== null && val !== 0) {
+            adjacency[i].unshift({ to: j, weight: val });
+            converted++;
+            emit("prepend", "matrix[" + i + "][" + j + "] = " + val + " → prepend " + (graph.weighted ? "Edge(" + i + "," + j + "," + val + ")" : "AdjNode(" + j + ")") + " to adjList[" + i + "].", i, j, {
+              activeRow: i, activeCol: j, newHeadVertex: i,
+              prependFormula: "node.next = adjList[" + i + "]; adjList[" + i + "] = node;",
+              labState: { kind: "lab2", converted },
+            });
+          }
+        }
+      }
+      if (converted === 0) {
+        emit("scan", "Matrix has no non-zero entries; all list heads remain null.", null, null, { labState: { kind: "lab2", converted: 0 } });
+      }
+      emit("done", "Conversion complete! " + converted + " adjacency list node(s) created from matrix.", null, null, { labState: { kind: "lab2", converted } });
+      // Restore full adjacency only after frames captured
+      void savedAdj;
+      return { rows: graphMethods(mode, graph, opts), frames, result: "Converted " + converted + " non-zero matrix entries into Adj List.", finalVisitedArr: visitedArr };
+    }
+
+    if (mode === "lab3Max") {
+      const sum = lab3Metric === "weightSum";
+      const scores = Array(graph.count).fill(null);
+      let bestVertex = -1, maxVal = -Infinity;
+      emit("init", "Initialize bestVertex = -1, maxVal = Integer.MIN_VALUE.", null, null, { labState: { kind: "lab3", metric: sum ? "Out-Weight Sum" : "Out-Degree", rep: travRep, scores: [...scores], bestVertex, maxVal: null } });
+      for (let i = 0; i < graph.count; i++) {
+        let current = 0;
+        scores[i] = 0;
+        emit("row", "Start scanning vertex " + vName(i) + " (" + travRep + ").", i, null, { activeRow: i, labState: { kind: "lab3", metric: sum ? "Out-Weight Sum" : "Out-Degree", rep: travRep, scores: [...scores], bestVertex, maxVal: maxVal === -Infinity ? null : maxVal } });
+        if (travRep === "matrix") {
+          for (let j = 0; j < graph.count; j++) {
+            const val = matrix[i][j];
+            if (val !== null && val !== 0) {
+              current += sum ? val : 1;
+              scores[i] = current;
+              emit("scan", "matrix[" + i + "][" + j + "] = " + val + " → running total = " + current + ".", i, j, { activeRow: i, activeCol: j, labState: { kind: "lab3", metric: sum ? "Out-Weight Sum" : "Out-Degree", rep: travRep, scores: [...scores], bestVertex, maxVal: maxVal === -Infinity ? null : maxVal } });
+            }
+          }
+        } else if (travRep === "incidence") {
+          for (let eIdx = 0; eIdx < incidence.length; eIdx++) {
+            const val = incidence[eIdx].cols[i];
+            if (graph.directed ? val > 0 : val !== 0) {
+              current += sum ? val : 1;
+              scores[i] = current;
+              emit(graph.directed ? "scanDirected" : "scanUndirected", "inc[" + eIdx + "][" + i + "] = " + val + " → running total = " + current + ".", i, incidence[eIdx].to === i ? incidence[eIdx].from : incidence[eIdx].to, { activeIncRow: eIdx, activeIncCol: i, labState: { kind: "lab3", metric: sum ? "Out-Weight Sum" : "Out-Degree", rep: travRep, scores: [...scores], bestVertex, maxVal: maxVal === -Infinity ? null : maxVal } });
+            }
+          }
+        } else {
+          for (const edge of adjacency[i]) {
+            current += sum ? edge.weight : 1;
+            scores[i] = current;
+            emit("scan", "Edge " + i + " → " + edge.to + (sum ? " (w=" + edge.weight + ")" : "") + " → running total = " + current + ".", i, edge.to, { activeRow: i, labState: { kind: "lab3", metric: sum ? "Out-Weight Sum" : "Out-Degree", rep: travRep, scores: [...scores], bestVertex, maxVal: maxVal === -Infinity ? null : maxVal } });
+          }
+        }
+        if (current > maxVal) {
+          maxVal = current;
+          bestVertex = i;
+          emit("best", "New best! " + vName(i) + " has " + current + " > previous max.", i, null, { activeRow: i, labState: { kind: "lab3", metric: sum ? "Out-Weight Sum" : "Out-Degree", rep: travRep, scores: [...scores], bestVertex, maxVal } });
+        } else {
+          emit("best", vName(i) + " has " + current + " (≤ current max " + maxVal + ").", i, null, { activeRow: i, labState: { kind: "lab3", metric: sum ? "Out-Weight Sum" : "Out-Degree", rep: travRep, scores: [...scores], bestVertex, maxVal } });
+        }
+      }
+      emit("done", "Winner: vertex " + vName(bestVertex) + " with " + (sum ? "outgoing weight sum " : "degree ") + maxVal + ".", bestVertex, null, { labState: { kind: "lab3", metric: sum ? "Out-Weight Sum" : "Out-Degree", rep: travRep, scores: [...scores], bestVertex, maxVal } });
+      return { rows: graphMethods(mode, graph, opts), frames, result: "Max " + (sum ? "out-weight sum" : "degree") + ": " + vName(bestVertex) + " (" + maxVal + ")", finalVisitedArr: visitedArr };
+    }
+
+    if (mode === "lab4InSum") {
+      const inSum = Array(graph.count).fill(0);
+      emit("init", "Allocate inSum[0.." + (graph.count - 1) + "] = 0. One outgoing list cannot tell us incoming weight!", null, null, { labState: { kind: "lab4", inSum: [...inSum], bestVertex: null } });
+      for (let u = 0; u < graph.count; u++) {
+        emit("row", "Scan outgoing edge chain of " + vName(u) + ".", u, null, { activeRow: u, labState: { kind: "lab4", inSum: [...inSum], bestVertex: null } });
+        for (const edge of adjacency[u]) {
+          inSum[edge.to] += edge.weight;
+          emit("accum", "Edge " + u + " → " + edge.to + " (w=" + edge.weight + "): inSum[" + edge.to + "] += " + edge.weight + " → " + inSum[edge.to] + ".", u, edge.to, { activeRow: u, labState: { kind: "lab4", inSum: [...inSum], bestVertex: null } });
+        }
+      }
+      let bestVertex = 0;
+      for (let v = 1; v < graph.count; v++) {
+        const better = inSum[v] > inSum[bestVertex];
+        if (better) bestVertex = v;
+        emit("best", "Compare inSum[" + v + "] (" + inSum[v] + ") vs best inSum[" + bestVertex + "] (" + inSum[bestVertex] + ").", bestVertex, v, { labState: { kind: "lab4", inSum: [...inSum], bestVertex } });
+      }
+      emit("done", "Done in O(V + E)! Max incoming weight sum: " + vName(bestVertex) + " (" + inSum[bestVertex] + ").", bestVertex, null, { labState: { kind: "lab4", inSum: [...inSum], bestVertex } });
+      return { rows: graphMethods(mode, graph, opts), frames, result: "Max incoming weight sum: " + vName(bestVertex) + " (" + inSum[bestVertex] + ")", finalVisitedArr: visitedArr };
+    }
+  }
+
+  // ---- TRAVERSAL ENGINE (BFS / Recursive DFS / Stack DFS) ----
+  buildFullStructures();
+  const isMat = travRep === "matrix";
+  let staleNotice = "";
+  if (autoReset) {
+    emit("reset", "Reset visited[] = false and parent[] = -1 for all vertices before traversal.");
+  } else if (persistedVisited && persistedVisited.some(Boolean)) {
+    for (let i = 0; i < graph.count; i++) visitedArr[i] = persistedVisited[i];
+    staleNotice = "Auto-reset is OFF: visited[] retained from the previous run! Already-visited vertices will be skipped — click 'Reset visited[]' or turn Auto-reset ON to fix.";
+    emit("stale", "Skipped resetTraversalState()! Previous visited[] flags are still true.", null, null, { staleNotice });
+  } else {
+    emit("stale", "Auto-reset is OFF (first run starts all false). Run again after finishing to see stale visited[] skip every node!");
+  }
+
+  function neighborsOf(vertex) {
+    if (isMat) {
+      const list = [];
+      for (let nb = 0; nb < graph.count; nb++) {
+        if (matrix[vertex][nb] !== null && matrix[vertex][nb] !== 0) list.push(nb);
+      }
+      return list;
+    }
+    return adjacency[vertex].map(e => e.to);
   }
 
   function inspect(vertex, handle) {
-    for (const { to } of adjacency[vertex]) {
-      emit("neighbors", "Inspect outgoing edge " + vertex + " → " + to + ".", vertex, to);
+    for (const to of neighborsOf(vertex)) {
+      emit("neighbors", "Inspect " + (isMat ? "matrix[" + vertex + "][" + to + "]" : "edge " + vertex + " → " + to) + ".", vertex, to, { activeRow: vertex, activeCol: to });
       const seen = visitedArr[to];
-      emit("check", seen ? to + " is already visited. Skip it." : to + " is unvisited.", vertex, to);
+      emit("check", seen ? vName(to) + " is already visited. Skip it." : vName(to) + " is unvisited.", vertex, to, { activeRow: vertex, activeCol: to });
       if (!seen) handle(to);
     }
   }
+
   function visit(vertex) {
     printed.push(vertex);
-    emit("visit", "Visit / print vertex " + vertex + ".", vertex);
+    emit("visit", "Visit / print vertex " + vName(vertex) + ".", vertex);
   }
+
   function dfs(vertex) {
     pending.push(vertex);
     visitedArr[vertex] = true;
-    emit("mark", "Mark vertex " + vertex + " visited.", vertex);
+    emit("mark", "Mark vertex " + vName(vertex) + " visited.", vertex);
     startTimes[vertex] = ++timer;
     emit("startTime", "Record discovery startTime[" + vertex + "] = " + timer + ".", vertex);
     visit(vertex);
@@ -2432,48 +3554,129 @@ function runGraph(mode, graph) {
       emit("parent", "Set parent[" + to + "] = " + vertex + ".", vertex, to);
       emit("recurse", "Call dfs(" + to + ").", vertex, to);
       dfs(to);
-      emit("recurse", "Returned to dfs(" + vertex + "); resume remaining neighbors.", vertex);
+      doneEdges.add(vertex + "-" + to);
+      emit("recurse", "Returned to dfs(" + vertex + "); edge " + vertex + "–" + to + " finished (red).", vertex, to);
     });
     endTimes[vertex] = ++timer;
-    emit("endTime", "All neighbors of " + vertex + " explored. Set endTime[" + vertex + "] = " + timer + ".", vertex);
+    emit("endTime", "All neighbors of " + vName(vertex) + " explored. Set endTime[" + vertex + "] = " + timer + ".", vertex);
     pending.pop();
   }
+
   function work(start) {
     visitedArr[start] = true;
-    emit("startMark", "Mark start vertex " + start + " visited.", start);
+    emit("startMark", "Mark start vertex " + vName(start) + " visited.", start);
     pending.push(start);
-    emit("startAdd", (mode === "bfs" ? "Enqueue" : "Push") + " start vertex " + start + ".", start);
+    emit("startAdd", (mode === "bfs" ? "Enqueue" : "Push") + " start vertex " + vName(start) + ".", start);
     while (pending.length) {
       const vertex = mode === "bfs" ? pending.shift() : pending.pop();
-      emit("take", (mode === "bfs" ? "Dequeue " : "Pop ") + vertex + ".", vertex);
+      emit("take", (mode === "bfs" ? "Dequeue " : "Pop ") + vName(vertex) + ".", vertex);
       visit(vertex);
       inspect(vertex, to => {
         visitedArr[to] = true;
-        emit("mark", "Mark " + to + " visited before adding.", vertex, to);
+        emit("mark", "Mark " + vName(to) + " visited before adding.", vertex, to);
         parentArr[to] = vertex;
         treeEdges.add(vertex + "-" + to);
         emit("parent", "Set parent[" + to + "] = " + vertex + ".", vertex, to);
         pending.push(to);
-        emit("add", (mode === "bfs" ? "Enqueue " : "Push ") + to + ".", vertex, to);
+        emit("add", (mode === "bfs" ? "Enqueue " : "Push ") + vName(to) + ".", vertex, to);
       });
     }
   }
-  const representation = mode === "matrix" || mode === "list" || mode === "incidence";
-  if (!representation) {
+
+  // "Break It" Demo: Missing visited check (capped at 15 steps)
+  if (breakVisited) {
+    let steps = 0;
+    const cap = 15;
+    let hitOverflow = false;
+    function brokenDfs(u) {
+      if (steps >= cap) { hitOverflow = true; return; }
+      steps++;
+      pending.push(u);
+      visitedArr[u] = true;
+      printed.push(u);
+      emit("visit", "Step " + steps + "/" + cap + ": Visit " + vName(u) + " (visited[] NOT checked!).", u);
+      const nbrs = neighborsOf(u);
+      for (const nb of nbrs) {
+        if (steps >= cap) { hitOverflow = true; return; }
+        parentArr[nb] = u;
+        treeEdges.add(u + "-" + nb);
+        emit("check", "BUG: skip !visited[" + nb + "] check → re-enter " + vName(nb) + "!", u, nb, { activeRow: u, activeCol: nb });
+        brokenDfs(nb);
+        if (hitOverflow) return;
+      }
+      pending.pop();
+    }
+    if (mode === "dfs") {
+      brokenDfs(graph.startVertex);
+    } else {
+      pending.push(graph.startVertex);
+      visitedArr[graph.startVertex] = true;
+      emit("startAdd", "Start at " + vName(graph.startVertex) + " (missing visited check!).", graph.startVertex);
+      while (pending.length) {
+        if (steps >= cap) { hitOverflow = true; break; }
+        const u = mode === "bfs" ? pending.shift() : pending.pop();
+        steps++;
+        printed.push(u);
+        emit("visit", "Step " + steps + "/" + cap + ": Visit " + vName(u) + " (cycle revisits endlessly!).", u);
+        for (const nb of neighborsOf(u)) {
+          visitedArr[nb] = true;
+          parentArr[nb] = u;
+          treeEdges.add(u + "-" + nb);
+          pending.push(nb);
+          emit("add", "Re-add " + vName(nb) + " without checking visited[]!", u, nb, { activeRow: u, activeCol: nb });
+          if (pending.length > 24) { hitOverflow = true; break; }
+        }
+        if (hitOverflow) break;
+      }
+    }
+    if (hitOverflow) {
+      emit("overflow", "StackOverflowError / Infinite Loop Detected! Stopped at " + cap + " steps because visited[] was not checked.", pending[pending.length - 1] ?? graph.startVertex, null, { overflow: true });
+    } else {
+      emit("overflow", "Finished without hitting a cycle (try Fig. 5, BFS, or DFS graph to trigger the infinite loop!).", null, null, { overflow: false });
+    }
+    return {
+      rows: graphMethods(mode, graph, opts), frames,
+      result: hitOverflow ? "Infinite loop / StackOverflowError (capped at " + cap + " steps)." : printed.join(" → "),
+      finalVisitedArr: Array(graph.count).fill(false),
+    };
+  }
+
+  // Normal Traversal (respecting Outer Loop toggle)
+  if (outerLoop) {
     for (let offset = 0; offset < graph.count; offset++) {
       const start = (graph.startVertex + offset) % graph.count;
       const seen = visitedArr[start];
-      emit("component", seen ? "Vertex " + start + " is already visited." : "Start traversal component at vertex " + start + ".", start);
+      emit("component", seen ? "Vertex " + vName(start) + " is already visited." : "Start traversal component at vertex " + vName(start) + ".", start);
       if (!seen) (mode === "dfs" ? dfs : work)(start);
     }
+  } else {
+    const start = graph.startVertex;
+    const seen = visitedArr[start];
+    emit("component", seen ? "Vertex " + vName(start) + " is ALREADY visited (stale!). Nothing explored." : "Start single-component traversal at " + vName(start) + " (outer loop OFF).", start, null, staleNotice ? { staleNotice } : {});
+    if (!seen) (mode === "dfs" ? dfs : work)(start);
+    const unreached = visitedArr.map((v, i) => v ? -1 : i).filter(i => i !== -1);
+    if (unreached.length) {
+      emit("component", "Traversal stopped. Unreached vertex/vertices (dimmed): " + unreached.map(vName).join(", ") + ".", null, null, { unreached, staleNotice });
+    }
+  }
+
+  const finalVisitedArr = [...visitedArr];
+  const unreachedFinal = visitedArr.map((v, i) => v ? -1 : i).filter(i => i !== -1);
+  if (frames.length && unreachedFinal.length && !outerLoop) {
+    frames[frames.length - 1].unreached = unreachedFinal;
   }
   return {
-    rows: graphMethods(mode, graph), frames,
-    result: representation ? graph.edges.length + " edges represented." : printed.join(" → "),
+    rows: graphMethods(mode, graph, opts), frames,
+    result: printed.length ? printed.map(vName).join(" → ") : "0 nodes visited (stale visited[]! Reset visited[] or enable Auto-reset).",
+    finalVisitedArr,
   };
 }
 
-function graphProgram(mode, graph, rows) {
+function graphProgram(mode, graph, rows, opts = {}, activeCodeTab = "active") {
+  if (activeCodeTab && activeCodeTab !== "active") {
+    const tabs = graphReferenceTabs(graph);
+    if (tabs[activeCodeTab]) return tabs[activeCodeTab];
+  }
   const { count, edges, directed, weighted, startVertex } = graph;
   const edgeArgs = ({ from, to, weight }) => weighted ? [from, to, weight].join(", ") : [from, to].join(", ");
 
@@ -2503,7 +3706,7 @@ function graphProgram(mode, graph, rows) {
   }
 
   if (mode === "list") {
-    const clsName = weighted ? "WeightedGraph" : "UnweightedAdjListGraph";
+    const clsName = weighted ? "WeightedAdjListGraph" : "UnweightedAdjListGraph";
     const printBody = weighted ? [
       "        public void printList() {",
       "            for (int i = 0; i < vertices.length; i++) {",
@@ -2523,13 +3726,10 @@ function graphProgram(mode, graph, rows) {
       "            }",
       "        }",
     ];
-    const initLoop = weighted
-      ? ["        for (int i = 0; i < numVertices; i++) vertices[i] = new GraphNode(i);"]
-      : [];
     const bodyLines = rows.map(([, l]) => l ? "        " + l : "");
     if (weighted) {
       const idx = bodyLines.findIndex(l => l.includes("this.vertices = new GraphNode"));
-      if (idx !== -1) bodyLines.splice(idx + 1, 0, "            for (int i = 0; i < numVertices; i++) vertices[i] = new GraphNode(i);");
+      if (idx !== -1) bodyLines.splice(idx + 1, 0, "            for (int i = 0; i < numVertices; i++) vertices[i] = new GraphNode(i, String.valueOf((char)('a' + i)), 1);");
     }
     return [
       "public class Main {",
@@ -2571,26 +3771,10 @@ function graphProgram(mode, graph, rows) {
     ].join("\n");
   }
 
-  const prependHelper = [
-    [null, ""],
-    [null, "static void addEdge(GraphNode[] nodes, int src, int dest, int weight, boolean isDirected) {"],
-    [null, "    Edge e1 = new Edge(src, dest, weight);"],
-    [null, "    e1.next = nodes[src].head;"],
-    [null, "    nodes[src].head = e1;"],
-    [null, "    if (!isDirected && src != dest) {"],
-    [null, "        Edge e2 = new Edge(dest, src, weight);"],
-    [null, "        e2.next = nodes[dest].head;"],
-    [null, "        nodes[dest].head = e2;"],
-    [null, "    }"],
-    [null, "}"],
-  ];
-  const setup = [
-    "GraphNode[] nodes = new GraphNode[" + count + "];",
-    "for (int i = 0; i < nodes.length; i++) nodes[i] = new GraphNode(i);",
-  ];
-  const calls = edges.map(({ from, to, weight }) =>
-    "addEdge(nodes, " + [from, to, weighted ? weight : 1, directed].join(", ") + ");");
-  return javaLesson([...rows, ...prependHelper], [...setup, ...calls, "traverse(nodes, " + startVertex + ");", "System.out.println();"]);
+  // Fallback for traversals & lab problems: export the matching full runnable pure-Java class!
+  const tabs = graphReferenceTabs(graph);
+  if (mode.startsWith("lab")) return tabs.GraphPracticeProblems;
+  return tabs.GraphTraversals;
 }
 
 "use strict";
@@ -3564,11 +4748,44 @@ function javaLesson(rows, statements) {
 
 (() => {
   let topic = "", step = 0, timer = null, trace = null, settings;
+  let graphTool = "inspect";
+  let graphPositions = null;
+  let graphPositionsKey = "";
+  let graphRepTab = "list";
+  let graphZeroSentinel = "0"; // "0" or "null"
+  let graphCodeTab = "active";
+  let graphHoveredVertex = null;
+  let graphSelectedA = null;
+  let graphSelectedB = null;
+  let graphEdgeSrc = null;
+  let graphPersistedVisited = null;
+  let graphPersistedKey = "";
+  let graphDragState = null;
+  let suppressNextVertexClick = false;
   const codeRows = new Map();
   const mode = $("algo-mode");
   function pause() {
     clearInterval(timer);
     timer = null;
+  }
+  function graphSignature() {
+    return [
+      $("graph-count").value,
+      $("graph-direction").value,
+      $("graph-weight").value,
+      $("graph-input").value.trim(),
+    ].join("|");
+  }
+  function graphOpts() {
+    const sig = graphSignature();
+    return {
+      travRep: $("graph-trav-rep").value || "list",
+      outerLoop: $("graph-outer-loop").checked,
+      autoReset: $("graph-auto-reset").checked,
+      breakVisited: $("graph-break-visited").checked,
+      lab3Metric: $("graph-lab3-metric").value || "weightSum",
+      persistedVisited: sig === graphPersistedKey ? graphPersistedVisited : null,
+    };
   }
   function updateHeapModeLabels() {
     const max = $("heap-kind").value === "max";
@@ -3587,15 +4804,76 @@ function javaLesson(rows, statements) {
     $("heap-key-text").textContent = isChange ? "New key" : "Insert key";
   }
   function syncGraphInputsVisibility() {
-    $("graph-start-label").hidden = ["matrix", "list", "incidence"].includes(mode.value);
+    const m = mode.value;
+    const isRep = ["matrix", "list", "incidence"].includes(m);
+    const isTrav = ["bfs", "dfs", "stack"].includes(m);
+    const isLab3 = m === "lab3Max";
+    $("graph-start-label").hidden = !isTrav;
+    $("graph-vweights-label").hidden = $("graph-weight").value !== "vertex-edge";
+    $("graph-traversal-opts").hidden = !isTrav && !isLab3;
+    $("graph-teach-toggles").hidden = !isTrav;
+    $("graph-trav-rep-label").hidden = !isTrav && !isLab3;
+    $("graph-lab3-metric-label").hidden = !isLab3;
+    $("graph-reset-visited-btn").hidden = !isTrav || $("graph-auto-reset").checked;
+    const repSel = $("graph-trav-rep");
+    const hasInc = Array.from(repSel.options).some(o => o.value === "incidence");
+    if (isLab3 && !hasInc) repSel.add(new Option("Incidence Matrix · O(V × E)", "incidence"));
+    if (!isLab3 && hasInc) {
+      if (repSel.value === "incidence") repSel.value = "list";
+      Array.from(repSel.options).filter(o => o.value === "incidence").forEach(o => o.remove());
+    }
+    const showGraphBars = topic === "graph";
+    $("graph-canvas-bar").hidden = !showGraphBars;
+    $("graph-inspect-bar").hidden = !showGraphBars;
+    $("graph-edge-weight-wrap").hidden = $("graph-weight").value === "unweighted" || graphTool !== "edge";
+    const hints = {
+      inspect: "Drag vertices, hover for degree/weights, click two for path (or one after BFS).",
+      addVertex: "Click empty canvas space to place a new vertex (max 16).",
+      edge: $("graph-weight").value === "unweighted"
+        ? "Click source then destination (same vertex for self-loop). Existing edge is removed."
+        : "Click source then destination to add/update weight (same weight removes it).",
+      delete: "Click a vertex or edge to remove it from the graph.",
+    };
+    $("graph-tool-hint").textContent = hints[graphTool] || "";
+    $("algo-svg").classList.toggle("tool-inspect", showGraphBars && graphTool === "inspect");
+    $("algo-svg").classList.toggle("tool-addVertex", showGraphBars && graphTool === "addVertex");
+    $("algo-svg").classList.toggle("tool-edge", showGraphBars && graphTool === "edge");
+    $("algo-svg").classList.toggle("tool-delete", showGraphBars && graphTool === "delete");
+  }
+  function syncGraphRepTabForMode(m) {
+    if (m === "matrix" || m === "lab1Count") graphRepTab = "matrix";
+    else if (m === "incidence") graphRepTab = "incidence";
+    else if (m === "list" || m === "lab2Convert" || m === "lab4InSum" || m === "bfs" || m === "dfs" || m === "stack") {
+      if (m === "bfs" || m === "dfs" || m === "stack") {
+        graphRepTab = $("graph-trav-rep").value === "matrix" ? "matrix" : "list";
+      } else {
+        graphRepTab = "list";
+      }
+    } else if (m === "lab3Max") {
+      const r = $("graph-trav-rep").value;
+      graphRepTab = r === "matrix" ? "matrix" : r === "incidence" ? "incidence" : "list";
+    }
   }
   function applyGraphPreset(presetName) {
-    const preset = graphPresets[presetName] ?? graphPresets.default;
+    const preset = graphPresets[presetName] ?? graphPresets.fig5;
     $("graph-count").value = String(preset.count);
     $("graph-direction").value = preset.directed;
-    $("graph-weight").value = preset.weighted;
+    $("graph-weight").value = preset.weightMode || "unweighted";
     $("graph-start").value = String(preset.start);
+    $("graph-show-labels").checked = Boolean(preset.showLabels);
+    if (preset.vertexWeights) $("graph-vweights").value = preset.vertexWeights;
     $("graph-input").value = preset.edges;
+    graphPositions = preset.positions ? preset.positions.map(([x, y]) => [x, y]) : null;
+    graphPositionsKey = presetName + ":" + preset.count;
+    graphSelectedA = null;
+    graphSelectedB = null;
+    graphEdgeSrc = null;
+    graphHoveredVertex = null;
+    graphPersistedVisited = null;
+    graphPersistedKey = "";
+  }
+  function serializeGraphEdges(edges, weighted) {
+    return edges.map(e => weighted ? `${e.from} ${e.to} ${e.weight}` : `${e.from} ${e.to}`).join(", ");
   }
   function example() {
     if (topic === "heap") {
@@ -3621,13 +4899,90 @@ function javaLesson(rows, statements) {
     } else {
       const presetKey = mode.value === "bfs" ? "ch7bfs"
         : mode.value === "dfs" ? "ch7dfs"
-        : $("graph-preset").value || "default";
+        : mode.value === "stack" ? "ch7dfs"
+        : mode.value === "table6" ? "table6"
+        : mode.value === "lab3Max" || mode.value === "lab4InSum" ? "fig8"
+        : mode.value === "lab1Count" || mode.value === "lab2Convert" ? "table6"
+        : $("graph-preset").value || "fig5";
       $("graph-preset").value = presetKey;
       applyGraphPreset(presetKey);
+      if (mode.value === "lab3Max") {
+        $("graph-lab3-metric").value = $("graph-weight").value === "unweighted" ? "degree" : "weightSum";
+      }
+      syncGraphRepTabForMode(mode.value);
     }
     start();
   }
-  function start() {
+  function renderGraphCodeBlock() {
+    const codeEl = $("algo-code");
+    codeEl.replaceChildren();
+    codeRows.clear();
+    if (topic === "graph" && graphCodeTab !== "active") {
+      const src = graphReferenceTabs(settings.graph)[graphCodeTab] || "";
+      src.replace(/\n$/, "").split("\n").forEach((line, index) => {
+        const row = document.createElement("span");
+        const number = document.createElement("span");
+        const content = document.createElement("span");
+        row.className = "code-line";
+        number.className = "line-number";
+        number.textContent = index + 1;
+        number.setAttribute("aria-hidden", "true");
+        content.textContent = line;
+        row.append(number, content);
+        codeEl.append(row);
+      });
+      codeEl.scrollTo(0, 0);
+      return;
+    }
+    trace.rows.forEach(([id, line], index) => {
+      const row = document.createElement("span");
+      const number = document.createElement("span");
+      const content = document.createElement("span");
+      row.className = "code-line";
+      number.className = "line-number";
+      number.textContent = index + 1;
+      number.setAttribute("aria-hidden", "true");
+      content.textContent = line;
+      row.append(number, content);
+      codeEl.append(row);
+      if (id) codeRows.set(id, { row, line, number: index + 1 });
+    });
+    codeEl.scrollTo(0, 0);
+  }
+  function renderGraphCodeTabs() {
+    const bar = $("graph-code-tabs");
+    if (topic !== "graph" || !trace) {
+      bar.hidden = true;
+      bar.replaceChildren();
+      return;
+    }
+    bar.hidden = false;
+    bar.replaceChildren();
+    const tabs = [
+      ["active", "Active Trace"],
+      ["AdjacencyMatrixGraph", "AdjacencyMatrixGraph"],
+      ["UnweightedAdjListGraph", "UnweightedAdjListGraph"],
+      ["WeightedAdjListGraph", "WeightedAdjListGraph"],
+      ["GraphTraversals", "GraphTraversals"],
+      ["GraphPracticeProblems", "GraphPracticeProblems"],
+    ];
+    tabs.forEach(([id, label]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "code-tab" + (graphCodeTab === id ? " active" : "");
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(graphCodeTab === id));
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+        graphCodeTab = id;
+        renderGraphCodeTabs();
+        renderGraphCodeBlock();
+        render();
+      });
+      bar.append(btn);
+    });
+  }
+  function start(preserveVisited = false) {
     pause();
     if (topic === "heap") syncHeapInputsVisibility();
     else syncGraphInputsVisibility();
@@ -3650,15 +5005,40 @@ function javaLesson(rows, statements) {
           settings = { input, key: key[0], mode: mode.value, max, index };
         }
       } else {
+        const count = Number($("graph-count").value);
+        const pos = graphPositions && graphPositions.length === count ? graphPositions : null;
         const graph = graphInput(
-          Number($("graph-count").value),
+          count,
           $("graph-input").value,
           $("graph-direction").value === "directed",
-          $("graph-weight").value === "weighted",
-          Number($("graph-start").value)
+          $("graph-weight").value,
+          Number($("graph-start").value),
+          $("graph-vweights").value,
+          pos,
+          $("graph-show-labels").checked
         );
-        trace = runGraph(mode.value, graph);
-        settings = { graph, mode: mode.value };
+        graphPositions = graph.positions.map(([x, y]) => [x, y]);
+        const sig = graphSignature();
+        if (!preserveVisited && sig !== graphPersistedKey) {
+          graphPersistedVisited = null;
+          graphPersistedKey = sig;
+        }
+        const opts = graphOpts();
+        trace = runGraph(mode.value, graph, opts);
+        if (["bfs", "dfs", "stack"].includes(mode.value)) {
+          if (opts.autoReset) {
+            graphPersistedVisited = null;
+            graphPersistedKey = sig;
+          } else {
+            graphPersistedVisited = trace.finalVisitedArr;
+            graphPersistedKey = sig;
+          }
+        }
+        settings = { graph, mode: mode.value, opts };
+        if (graphSelectedA !== null && graphSelectedA >= count) graphSelectedA = null;
+        if (graphSelectedB !== null && graphSelectedB >= count) graphSelectedB = null;
+        if (graphEdgeSrc !== null && graphEdgeSrc >= count) graphEdgeSrc = null;
+        if (graphHoveredVertex !== null && graphHoveredVertex >= count) graphHoveredVertex = null;
       }
     } catch (error) {
       trace = null;
@@ -3674,22 +5054,8 @@ function javaLesson(rows, statements) {
     $("algo-description").textContent = description;
     $("algo-complexity").textContent = complexity;
     $("algo-timeline").max = trace.frames.length - 1;
-    $("algo-code").replaceChildren();
-    codeRows.clear();
-    trace.rows.forEach(([id, line], index) => {
-      const row = document.createElement("span");
-      const number = document.createElement("span");
-      const content = document.createElement("span");
-      row.className = "code-line";
-      number.className = "line-number";
-      number.textContent = index + 1;
-      number.setAttribute("aria-hidden", "true");
-      content.textContent = line;
-      row.append(number, content);
-      $("algo-code").append(row);
-      if (id) codeRows.set(id, { row, line, number: index + 1 });
-    });
-    $("algo-code").scrollTo(0, 0);
+    renderGraphCodeTabs();
+    renderGraphCodeBlock();
     render();
   }
   function node(svg, x, y, label, stateClass, radius = 24, sublabel = "") {
@@ -3739,37 +5105,242 @@ function javaLesson(rows, statements) {
     }
     if (!drawLimit) svg.append(svgElement("text", { x: 310, y: 194, class: "algo-empty" }, "Empty heap"));
   }
+  function computeGraphPath(frame) {
+    const graph = settings?.graph;
+    if (!graph) return null;
+    // Priority 1: Two vertices selected (general shortest unweighted path)
+    if (graphSelectedA !== null && graphSelectedB !== null) {
+      if (graphSelectedA === graphSelectedB) {
+        return { kind: "pair", nodes: [graphSelectedA], edges: new Set(), text: "Same vertex " + graphVertexLabel(graphSelectedA, graph) + " → distance = 0 (length 0)." };
+      }
+      const adj = Array.from({ length: graph.count }, () => []);
+      graph.edges.forEach(({ from, to }) => {
+        adj[from].push(to);
+        if (!graph.directed && from !== to) adj[to].push(from);
+      });
+      const prev = Array(graph.count).fill(-1);
+      const vis = Array(graph.count).fill(false);
+      const q = [graphSelectedA];
+      vis[graphSelectedA] = true;
+      while (q.length) {
+        const u = q.shift();
+        if (u === graphSelectedB) break;
+        for (const v of adj[u]) {
+          if (!vis[v]) { vis[v] = true; prev[v] = u; q.push(v); }
+        }
+      }
+      if (!vis[graphSelectedB]) {
+        return {
+          kind: "unreachable", nodes: [graphSelectedA, graphSelectedB], edges: new Set(),
+          text: "No path from " + graphVertexLabel(graphSelectedA, graph) + " to " + graphVertexLabel(graphSelectedB, graph) + " (unreachable" + (graph.directed ? " following arrows" : " / different component") + ").",
+        };
+      }
+      const path = [];
+      let cur = graphSelectedB;
+      while (cur !== -1) { path.unshift(cur); cur = prev[cur]; }
+      const edges = new Set();
+      for (let i = 0; i < path.length - 1; i++) edges.add(path[i] + "-" + path[i + 1]);
+      return {
+        kind: "pair", nodes: path, edges,
+        text: "Shortest path: " + path.map(i => graphVertexLabel(i, graph)).join(" → ") + " · length = " + (path.length - 1) + " edge(s), distance = " + (path.length - 1) + ".",
+      };
+    }
+    // Priority 2: Single vertex clicked during/after BFS — walk parent[] backwards
+    if (graphSelectedA !== null && settings.mode === "bfs" && frame?.visitedArr?.[graphSelectedA]) {
+      const path = [];
+      const seen = new Set();
+      let cur = graphSelectedA;
+      while (cur !== null && cur !== undefined && !seen.has(cur)) {
+        seen.add(cur);
+        path.unshift(cur);
+        cur = frame.parentArr[cur];
+      }
+      const edges = new Set();
+      for (let i = 0; i < path.length - 1; i++) edges.add(path[i] + "-" + path[i + 1]);
+      return {
+        kind: "bfs", nodes: path, edges,
+        text: "BFS parent[] path to " + graphVertexLabel(graphSelectedA, graph) + ": " + path.map(i => graphVertexLabel(i, graph)).join(" → ") + " (distance = " + (path.length - 1) + "). Click another vertex to test A → B.",
+      };
+    }
+    return null;
+  }
+  function updateGraphInspectBar(frame) {
+    if (topic !== "graph" || !settings?.graph) return;
+    const graph = settings.graph;
+    const textEl = $("graph-inspect-text");
+    const clearBtn = $("graph-clear-select");
+    const pathInfo = computeGraphPath(frame);
+    if (graphHoveredVertex !== null && graphHoveredVertex < graph.count) {
+      const u = graphHoveredVertex;
+      let outDeg = 0, inDeg = 0, outSum = 0, inSum = 0;
+      graph.edges.forEach(({ from, to, weight }) => {
+        const w = graph.weighted ? weight : 1;
+        if (from === u) { outDeg++; outSum += w; }
+        if (to === u) { inDeg++; inSum += w; }
+        if (!graph.directed && from !== to) {
+          if (to === u) { outDeg++; outSum += w; }
+          if (from === u) { inDeg++; inSum += w; }
+        }
+      });
+      const lbl = graph.showLabels ? `${graph.labels[u]}(${u})` : `v${u}`;
+      const wTag = graph.hasVertexWeights ? ` w=${graph.vertexWeights[u]}` : "";
+      textEl.textContent = graph.directed
+        ? `${lbl}${wTag} · in-deg=${inDeg}, out-deg=${outDeg} · in-sum=${inSum}, out-sum=${outSum}`
+        : `${lbl}${wTag} · deg=${outDeg} · edge-weight sum=${outSum}`;
+      clearBtn.hidden = graphSelectedA === null && graphSelectedB === null && graphEdgeSrc === null;
+      return;
+    }
+    if (graphTool === "edge" && graphEdgeSrc !== null) {
+      textEl.textContent = "Edge source: " + graphVertexLabel(graphEdgeSrc, graph) + " — click destination vertex (or same vertex for self-loop).";
+      clearBtn.hidden = false;
+      return;
+    }
+    if (pathInfo) {
+      textEl.textContent = pathInfo.text;
+      clearBtn.hidden = false;
+      return;
+    }
+    if (graphSelectedA !== null) {
+      textEl.textContent = "Start selected: " + graphVertexLabel(graphSelectedA, graph) + " — click a second vertex to check reachability & shortest distance.";
+      clearBtn.hidden = false;
+      return;
+    }
+    textEl.textContent = "Hover a vertex for degree & weight sums, or click two vertices to inspect shortest path.";
+    clearBtn.hidden = true;
+  }
+  function svgClientPoint(svg, clientX, clientY) {
+    const pt = svg.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return [310, 200];
+    const loc = pt.matrixTransform(ctm.inverse());
+    return [Math.max(30, Math.min(590, Math.round(loc.x))), Math.max(30, Math.min(370, Math.round(loc.y)))];
+  }
+  function handleGraphVertexClick(i, frame) {
+    const graph = settings.graph;
+    if (graphTool === "delete") {
+      if (graph.count <= 1) return;
+      const newCount = graph.count - 1;
+      const remap = x => x > i ? x - 1 : x;
+      const nextEdges = graph.edges
+        .filter(e => e.from !== i && e.to !== i)
+        .map(e => ({ from: remap(e.from), to: remap(e.to), weight: e.weight }));
+      const nextVW = graph.vertexWeights.filter((_, idx) => idx !== i);
+      graphPositions = graph.positions.filter((_, idx) => idx !== i);
+      $("graph-count").value = String(newCount);
+      $("graph-input").value = serializeGraphEdges(nextEdges, graph.weighted);
+      if (graph.hasVertexWeights) $("graph-vweights").value = nextVW.join(", ");
+      const st = Number($("graph-start").value);
+      if (st >= newCount) $("graph-start").value = String(Math.max(0, newCount - 1));
+      start();
+      return;
+    }
+    if (graphTool === "edge") {
+      if (graphEdgeSrc === null) {
+        graphEdgeSrc = i;
+        render();
+        return;
+      }
+      const from = graphEdgeSrc, to = i;
+      graphEdgeSrc = null;
+      const wInput = Math.trunc(Number($("graph-edge-weight").value) || 0);
+      const matchIdx = graph.edges.findIndex(e =>
+        graph.directed ? (e.from === from && e.to === to)
+          : ((e.from === from && e.to === to) || (e.from === to && e.to === from))
+      );
+      const nextEdges = graph.edges.map(e => ({ ...e }));
+      if (matchIdx !== -1) {
+        if (graph.weighted && nextEdges[matchIdx].weight !== wInput) nextEdges[matchIdx].weight = wInput;
+        else nextEdges.splice(matchIdx, 1);
+      } else {
+        nextEdges.push({ from, to, weight: graph.weighted ? wInput : 1 });
+      }
+      $("graph-input").value = serializeGraphEdges(nextEdges, graph.weighted);
+      start();
+      return;
+    }
+    // Inspect mode: click BFS visited vertex for parent[] path, or click two vertices for general path
+    if (graphSelectedA === null) {
+      graphSelectedA = i;
+      graphSelectedB = null;
+    } else if (graphSelectedB === null && graphSelectedA !== i) {
+      graphSelectedB = i;
+    } else {
+      graphSelectedA = i;
+      graphSelectedB = null;
+    }
+    render();
+  }
+  function handleGraphEdgeDelete(from, to) {
+    if (graphTool !== "delete") return;
+    const graph = settings.graph;
+    const nextEdges = graph.edges.filter(e =>
+      graph.directed ? !(e.from === from && e.to === to)
+        : !((e.from === from && e.to === to) || (e.from === to && e.to === from))
+    );
+    $("graph-input").value = serializeGraphEdges(nextEdges, graph.weighted);
+    start();
+  }
   function graphDiagram(svg, frame) {
-    const { count, directed, weighted } = settings.graph;
-    const cx = 310, cy = 200, rx = 220, ry = 142;
-    const positions = Array.from({ length: count }, (_, index) => {
-      const angle = (index / count - .25) * Math.PI * 2;
-      return [cx + rx * Math.cos(angle), cy + ry * Math.sin(angle)];
-    });
+    const graph = settings.graph;
+    const { count, directed, weighted, hasVertexWeights, positions, showLabels, vertexWeights, labels } = graph;
+    const radius = count > 10 ? 18 : 22;
+    const pathInfo = computeGraphPath(frame);
+    const pathNodeSet = new Set(pathInfo ? pathInfo.nodes : []);
+    const pathEdgeSet = pathInfo ? pathInfo.edges : new Set();
+    const unreachedSet = new Set(frame.unreached || []);
+
     const defs = svgElement("defs", {});
-    const arrow = svgElement("marker", { id: "graph-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 5, markerHeight: 5, orient: "auto-start-reverse" });
-    arrow.append(svgElement("path", { d: "M0,0 L10,5 L0,10 z", fill: "#247788" }));
-    defs.append(arrow);
+    const makeMarker = (id, color) => {
+      const m = svgElement("marker", { id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 5, markerHeight: 5, orient: "auto-start-reverse" });
+      m.append(svgElement("path", { d: "M0,0 L10,5 L0,10 z", fill: color }));
+      defs.append(m);
+    };
+    makeMarker("graph-arrow", "#247788");
+    makeMarker("graph-arrow-blue", "#1d6fd8");
+    makeMarker("graph-arrow-red", "#d13438");
+    makeMarker("graph-arrow-purple", "#7c3aed");
+    makeMarker("graph-arrow-amber", "#c27803");
     svg.append(defs);
+
+    const cx = 310, cy = 200;
     frame.adjacency.forEach((row, from) => row.forEach(({ to, weight, edgeIdx }) => {
       const [x1, y1] = positions[from];
+      const active = (frame.current === from && frame.target === to) || (!directed && frame.current === to && frame.target === from);
+      const isPathEdge = pathEdgeSet.has(from + "-" + to) || (!directed && pathEdgeSet.has(to + "-" + from));
+      const isDoneDfs = settings.mode === "dfs" && (frame.doneEdges?.has(from + "-" + to) || (!directed && frame.doneEdges?.has(to + "-" + from)));
+      const isTreeEdge = frame.treeEdges?.has(from + "-" + to) || (!directed && frame.treeEdges?.has(to + "-" + from));
+      const isHoverEdge = graphHoveredVertex !== null && (from === graphHoveredVertex || to === graphHoveredVertex);
+
+      let lineClass = "edge";
+      let markerId = "graph-arrow";
+      if (isPathEdge) { lineClass = "edge path-edge"; markerId = "graph-arrow-purple"; }
+      else if (active) { lineClass = "edge active-edge"; }
+      else if (isDoneDfs) { lineClass = "edge dfs-tree-done"; markerId = "graph-arrow-red"; }
+      else if (isTreeEdge) { lineClass = settings.mode === "dfs" ? "edge dfs-tree-active" : "edge tree-edge"; markerId = "graph-arrow-blue"; }
+      else if (isHoverEdge) { lineClass = "edge hover-edge"; markerId = "graph-arrow-amber"; }
+
       if (from === to) {
         let rxv = x1 - cx, ryv = y1 - cy;
         const rlen = Math.hypot(rxv, ryv) || 1;
         rxv /= rlen; ryv /= rlen;
         if (Math.hypot(x1 - cx, y1 - cy) < 1) { rxv = 0; ryv = -1; }
         const perpX = -ryv, perpY = rxv;
-        const sx = x1 + rxv * 20 + perpX * 12, sy = y1 + ryv * 20 + perpY * 12;
-        const ex = x1 + rxv * 22 - perpX * 13, ey = y1 + ryv * 22 - perpY * 13;
-        const c1x = x1 + rxv * 68 + perpX * 36, c1y = y1 + ryv * 68 + perpY * 36;
-        const c2x = x1 + rxv * 68 - perpX * 36, c2y = y1 + ryv * 68 - perpY * 36;
-        const active = frame.current === from && frame.target === to;
+        const sx = x1 + rxv * (radius - 2) + perpX * 10, sy = y1 + ryv * (radius - 2) + perpY * 10;
+        const ex = x1 + rxv * radius - perpX * 11, ey = y1 + ryv * radius - perpY * 11;
+        const c1x = x1 + rxv * (radius + 42) + perpX * 32, c1y = y1 + ryv * (radius + 42) + perpY * 32;
+        const c2x = x1 + rxv * (radius + 42) - perpX * 32, c2y = y1 + ryv * (radius + 42) - perpY * 32;
+        const dStr = "M" + sx + "," + sy + " C" + c1x + "," + c1y + " " + c2x + "," + c2y + " " + ex + "," + ey;
         svg.append(svgElement("path", {
-          d: "M" + sx + "," + sy + " C" + c1x + "," + c1y + " " + c2x + "," + c2y + " " + ex + "," + ey,
-          class: (active ? "edge active-edge" : "edge") + " self-loop",
-          ...(directed ? { "marker-end": "url(#graph-arrow)" } : {}),
+          d: dStr,
+          class: lineClass + " self-loop",
+          ...(directed ? { "marker-end": "url(#" + markerId + ")" } : {}),
         }));
-        const lx = x1 + rxv * 68, ly = y1 + ryv * 68;
+        const hit = svgElement("path", { d: dStr, class: "graph-edge-hit" });
+        hit.addEventListener("click", ev => { ev.stopPropagation(); handleGraphEdgeDelete(from, to); });
+        svg.append(hit);
+        const lx = x1 + rxv * (radius + 44), ly = y1 + ryv * (radius + 44);
         if (settings.mode === "incidence" && edgeIdx !== undefined) {
           svg.append(svgElement("text", { x: lx, y: ly, class: "inc-edge-id" }, "e" + edgeIdx));
         } else if (weighted) {
@@ -3777,20 +5348,25 @@ function javaLesson(rows, statements) {
         }
         return;
       }
+
       const reverse = frame.adjacency[to].some(edge => edge.to === from);
       if (!directed && reverse && from > to) return;
       const [x2, y2] = positions[to];
       const length = Math.hypot(x2 - x1, y2 - y1) || 1;
       const ux = (x2 - x1) / length, uy = (y2 - y1) / length;
-      const offset = directed && reverse ? 9 : 0;
-      const active = (frame.current === from && frame.target === to) || (!directed && frame.current === to && frame.target === from);
-      const isTreeEdge = frame.treeEdges?.has(from + "-" + to) || (!directed && frame.treeEdges?.has(to + "-" + from));
-      const lineClass = active ? "edge active-edge" : isTreeEdge ? "edge tree-edge" : "edge";
+      const offset = directed && reverse ? 8 : 0;
+      const lx1 = x1 + ux * radius - uy * offset;
+      const ly1 = y1 + uy * radius + ux * offset;
+      const lx2 = x2 - ux * (radius + 3) - uy * offset;
+      const ly2 = y2 - uy * (radius + 3) + ux * offset;
       svg.append(svgElement("line", {
-        class: lineClass, x1: x1 + ux * 24 - uy * offset,
-        y1: y1 + uy * 24 + ux * offset, x2: x2 - ux * 27 - uy * offset, y2: y2 - uy * 27 + ux * offset,
-        ...(directed ? { "marker-end": "url(#graph-arrow)" } : {}),
+        class: lineClass, x1: lx1, y1: ly1, x2: lx2, y2: ly2,
+        ...(directed ? { "marker-end": "url(#" + markerId + ")" } : {}),
       }));
+      const hit = svgElement("line", { class: "graph-edge-hit", x1: lx1, y1: ly1, x2: lx2, y2: ly2 });
+      hit.addEventListener("click", ev => { ev.stopPropagation(); handleGraphEdgeDelete(from, to); });
+      svg.append(hit);
+
       if (settings.mode === "incidence" && edgeIdx !== undefined) {
         svg.append(svgElement("text", {
           x: (x1 + x2) / 2 - uy * (offset + 12),
@@ -3799,23 +5375,80 @@ function javaLesson(rows, statements) {
         }, "e" + edgeIdx));
       } else if (weighted) {
         svg.append(svgElement("text", {
-          x: (x1 + x2) / 2 - uy * (offset + 10),
-          y: (y1 + y2) / 2 + ux * (offset + 10),
+          x: (x1 + x2) / 2 - uy * (offset + 11),
+          y: (y1 + y2) / 2 + ux * (offset + 11),
           class: "algo-weight",
         }, weight));
       }
     }));
+
     positions.forEach(([x, y], i) => {
-      node(svg, x, y, i,
-        i === frame.current ? "current" : i === frame.target ? "target" : frame.visited.includes(i) ? "visited" : "");
+      let cls = i === frame.current ? "current" : i === frame.target ? "target" : frame.visited.includes(i) ? "visited" : "";
+      if (unreachedSet.has(i)) cls += " unreached-node";
+      if (pathNodeSet.has(i)) cls += " path-node";
+      if (i === graphSelectedA || i === graphSelectedB || i === graphEdgeSrc) cls += " selected-node";
+      if (i === graphHoveredVertex) cls += " hover-node";
+      const mainText = showLabels ? labels[i] : String(i);
+      const subText = showLabels ? String(i) : "";
+      const prevCount = svg.childNodes.length;
+      node(svg, x, y, mainText, cls.trim(), radius, subText);
+      const g = svg.childNodes[prevCount];
+      if (g) {
+        g.addEventListener("mouseenter", () => {
+          graphHoveredVertex = i;
+          updateGraphInspectBar(frame);
+          renderGraphSidePanel(frame);
+        });
+        g.addEventListener("mouseleave", () => {
+          if (graphHoveredVertex === i) {
+            graphHoveredVertex = null;
+            updateGraphInspectBar(frame);
+            renderGraphSidePanel(frame);
+          }
+        });
+        g.addEventListener("pointerdown", ev => {
+          if (graphTool !== "inspect") return;
+          ev.stopPropagation();
+          graphDragState = { index: i, startX: ev.clientX, startY: ev.clientY, moved: false };
+          g.setPointerCapture?.(ev.pointerId);
+        });
+        g.addEventListener("pointermove", ev => {
+          if (!graphDragState || graphDragState.index !== i) return;
+          if (Math.hypot(ev.clientX - graphDragState.startX, ev.clientY - graphDragState.startY) > 4) {
+            graphDragState.moved = true;
+          }
+          if (!graphDragState.moved) return;
+          const [nx, ny] = svgClientPoint(svg, ev.clientX, ev.clientY);
+          positions[i] = [nx, ny];
+          graphPositions[i] = [nx, ny];
+          render();
+        });
+        g.addEventListener("pointerup", () => {
+          if (graphDragState && graphDragState.index === i) {
+            if (graphDragState.moved) suppressNextVertexClick = true;
+            graphDragState = null;
+          }
+        });
+        g.addEventListener("click", ev => {
+          ev.stopPropagation();
+          if (suppressNextVertexClick) { suppressNextVertexClick = false; return; }
+          handleGraphVertexClick(i, frame);
+        });
+      }
+      if (hasVertexWeights) {
+        svg.append(svgElement("text", { x, y: y - radius - 9, class: "vertex-weight-tag" }, "w:" + vertexWeights[i]));
+      }
       if (settings.mode === "dfs" && frame.startTimes?.[i] != null) {
         const angle = (i / count - .25) * Math.PI * 2;
-        const tx = x + Math.cos(angle) * 34;
-        const ty = y + Math.sin(angle) * 34;
+        const dx = x - cx, dy = y - cy;
+        const len = Math.hypot(dx, dy) || 1;
+        const tx = len > 8 ? x + (dx / len) * (radius + 14) : x + Math.cos(angle) * (radius + 14);
+        const ty = len > 8 ? y + (dy / len) * (radius + 14) : y + Math.sin(angle) * (radius + 14);
         const label = frame.startTimes[i] + "/" + (frame.endTimes[i] ?? "");
-        svg.append(svgElement("text", { x: tx, y: ty, class: "dfs-time" }, label));
+        svg.append(svgElement("text", { x: Math.max(20, Math.min(600, tx)), y: Math.max(16, Math.min(384, ty)), class: "dfs-time" }, label));
       }
     });
+    updateGraphInspectBar(frame);
   }
   function renderHeapArrayPanel(frame) {
     const panel = $("heap-array-panel");
@@ -4007,109 +5640,50 @@ function javaLesson(rows, statements) {
     }
     panel.hidden = false;
     panel.replaceChildren();
-    const n = frame.adjacency.length;
+    const graph = settings.graph;
+    const n = graph.count;
+    const E = graph.edges.length;
+    const maxSimple = graph.directed ? n * (n - 1) : (n * (n - 1)) / 2;
+    const density = maxSimple > 0 ? Math.min(100, (E / maxSimple) * 100) : 0;
+    const densityCls = density < 30 ? "density-sparse" : density < 60 ? "density-mid" : "density-dense";
+    const densityLbl = density < 30 ? "Sparse" : density < 60 ? "Moderate" : "Dense";
+    const listEdgeNodes = graph.directed ? E : graph.edges.reduce((s, e) => s + (e.from === e.to ? 1 : 2), 0);
 
-    if (settings.mode === "matrix") {
-      const card = makeSideCard("Adjacency Matrix", n + " × " + n + " · O(V²)");
-      const table = document.createElement("table");
-      const head = table.insertRow();
-      const corner = document.createElement("th");
-      corner.textContent = "r \\ c";
-      head.append(corner);
-      for (let j = 0; j < n; j++) {
-        const th = document.createElement("th");
-        th.textContent = "v" + j;
-        if (j === frame.activeCol) th.className = "th-active";
-        head.append(th);
-      }
-      let nonZero = 0;
-      frame.adjacency.forEach((edges, i) => {
-        const row = table.insertRow();
-        const th = document.createElement("th");
-        th.textContent = "v" + i;
-        if (i === frame.activeRow) th.className = "th-active";
-        row.append(th);
-        for (let j = 0; j < n; j++) {
-          const td = row.insertCell();
-          const val = edges.find(e => e.to === j)?.weight ?? 0;
-          if (val !== 0) nonZero++;
-          td.textContent = val;
-          if (i === frame.activeRow && j === frame.activeCol) {
-            td.className = frame.isMirror ? "cell-target" : "cell-current";
-          } else if (val !== 0) {
-            td.className = "visited-true";
-          }
-        }
-      });
-      card.append(table);
-      panel.append(card);
+    // 1. Live Complexity & Metrics Bar
+    const mBar = document.createElement("div");
+    mBar.className = "graph-metrics-bar";
+    const addM = (lbl, val) => {
+      const s = document.createElement("span");
+      s.className = "side-metric";
+      s.innerHTML = lbl + " <strong>" + val + "</strong>";
+      mBar.append(s);
+    };
+    addM("|V|=", n);
+    addM("|E|=", E);
+    addM("max=", maxSimple);
+    const dBadge = document.createElement("span");
+    dBadge.className = "density-pill " + densityCls;
+    dBadge.textContent = density.toFixed(0) + "% · " + densityLbl;
+    mBar.append(dBadge);
+    addM("Matrix:", (n * n) + " cells");
+    addM("List:", n + "+" + listEdgeNodes + " (" + (n + listEdgeNodes) + ")");
+    panel.append(mBar);
 
-      const mCard = makeSideCard("Matrix Metrics", settings.graph.directed ? "Directed" : "Undirected");
-      const mWrap = document.createElement("div");
-      mWrap.className = "side-metrics";
-      const addMetric = (lbl, val) => {
-        const s = document.createElement("span");
-        s.className = "side-metric";
-        s.innerHTML = lbl + ": <strong>" + val + "</strong>";
-        mWrap.append(s);
-      };
-      addMetric("Non-zero cells", nonZero);
-      addMetric("Edges added", frame.edgesAdded + " / " + settings.graph.edges.length);
-      if (frame.activeRow !== null) {
-        const outDeg = frame.adjacency[frame.activeRow].length;
-        const inDeg = frame.adjacency.reduce((sum, r) => sum + (r.some(e => e.to === frame.activeRow) ? 1 : 0), 0);
-        if (settings.graph.directed) {
-          addMetric("v" + frame.activeRow + " out (row)", outDeg);
-          addMetric("v" + frame.activeRow + " in (col)", inDeg);
-        } else {
-          addMetric("deg(v" + frame.activeRow + ")", outDeg);
-        }
-      }
-      mCard.append(mWrap);
-      panel.append(mCard);
-      return;
+    // 2. Teaching Alert Banners (Overflow / Stale visited)
+    if (frame.overflow) {
+      const b = document.createElement("div");
+      b.className = "alert-banner alert-danger";
+      b.textContent = "⚠ StackOverflowError / Infinite Loop Detected! Stopped at 15 steps because visited[] was not checked.";
+      panel.append(b);
+    } else if (frame.staleNotice) {
+      const b = document.createElement("div");
+      b.className = "alert-banner alert-warn";
+      b.textContent = "⚠ " + frame.staleNotice;
+      panel.append(b);
     }
 
-    if (settings.mode === "incidence") {
-      const m = settings.graph.edges.length;
-      const card = makeSideCard("Incidence Matrix", m + " × " + n);
-      const table = document.createElement("table");
-      const head = table.insertRow();
-      const corner = document.createElement("th");
-      corner.textContent = "Edge \\ V";
-      head.append(corner);
-      for (let v = 0; v < n; v++) {
-        const th = document.createElement("th");
-        th.textContent = "v" + v;
-        head.append(th);
-      }
-      frame.incidence.forEach(rowObj => {
-        const row = table.insertRow();
-        const th = document.createElement("th");
-        th.textContent = "e" + rowObj.edgeIdx;
-        row.append(th);
-        rowObj.cols.forEach((val, v) => {
-          const td = row.insertCell();
-          td.textContent = val;
-          if (rowObj.edgeIdx === frame.activeIncRow && (v === frame.current || v === frame.target)) {
-            td.className = v === frame.current ? "cell-current" : "cell-target";
-          }
-        });
-      });
-      if (!frame.incidence.length) {
-        const p = document.createElement("p");
-        p.className = "hint";
-        p.textContent = "Edges will appear row by row.";
-        card.append(p);
-      } else {
-        card.append(table);
-      }
-      panel.append(card);
-      return;
-    }
-
-    if (settings.mode !== "list") {
-      // Auxiliary container: Queue / Call Stack / Explicit Stack
+    // 3. Traversal Auxiliary Containers (Queue / Call Stack / Explicit Stack + Visited[]/Parent[]/Times)
+    if (["bfs", "dfs", "stack"].includes(settings.mode)) {
       const containerTitle = settings.mode === "bfs" ? "Queue (FIFO)"
         : settings.mode === "dfs" ? "Recursive Call Stack" : "Explicit Stack (LIFO)";
       const cCard = makeSideCard(containerTitle, frame.pending.length ? frame.pending.length + " active" : "Empty");
@@ -4124,30 +5698,33 @@ function javaLesson(rows, statements) {
       } else {
         frame.pending.forEach((v, idx) => {
           const chip = document.createElement("span");
-          const isActiveEnd = settings.mode === "bfs" ? idx === 0 : idx === frame.pending.length - 1;
-          chip.className = "side-chip" + (isActiveEnd ? " head" : "");
-          chip.textContent = settings.mode === "dfs" ? "dfs(" + v + ")" : String(v);
+          const isHead = settings.mode === "bfs" ? idx === 0 : idx === frame.pending.length - 1;
+          chip.className = "side-chip" + (isHead ? " head" : "");
+          const lbl = graphVertexLabel(v, graph);
+          const tag = settings.mode === "bfs"
+            ? (idx === 0 && frame.pending.length === 1 ? " (F/R)" : idx === 0 ? " (front)" : idx === frame.pending.length - 1 ? " (rear)" : "")
+            : (idx === frame.pending.length - 1 ? " (top)" : "");
+          chip.textContent = (settings.mode === "dfs" ? "DFS(" + lbl + ")" : lbl) + tag;
           chips.append(chip);
         });
       }
       cCard.append(chips);
       panel.append(cCard);
 
-      // Visited[], Parent[], and optional Start/End Times
-      const stateCard = makeSideCard("Visited[] & Parent[]" + (settings.mode === "dfs" ? " & Times" : ""), "");
+      const stateCard = makeSideCard("Visited[] & Parent[]" + (settings.mode === "dfs" ? " & d/f" : ""), "");
       const stTable = document.createElement("table");
       const vRow = stTable.insertRow();
       const vHead = document.createElement("th");
-      vHead.textContent = "Vertex";
+      vHead.textContent = "V";
       vRow.append(vHead);
       for (let i = 0; i < n; i++) {
         const th = document.createElement("th");
-        th.textContent = i;
+        th.textContent = graphVertexLabel(i, graph);
         vRow.append(th);
       }
       const visRow = stTable.insertRow();
       const visLabel = document.createElement("th");
-      visLabel.textContent = "Visited";
+      visLabel.textContent = "Vis";
       visRow.append(visLabel);
       for (let i = 0; i < n; i++) {
         const td = visRow.insertCell();
@@ -4158,18 +5735,18 @@ function javaLesson(rows, statements) {
       }
       const parRow = stTable.insertRow();
       const parLabel = document.createElement("th");
-      parLabel.textContent = "Parent";
+      parLabel.textContent = "Par";
       parRow.append(parLabel);
       for (let i = 0; i < n; i++) {
         const td = parRow.insertCell();
         const p = frame.parentArr[i];
-        td.textContent = p === null ? "N" : p;
+        td.textContent = p === null ? "N" : graphVertexLabel(p, graph);
         if (i === frame.target && p !== null) td.className = "cell-target";
       }
       if (settings.mode === "dfs") {
         const timeRow = stTable.insertRow();
         const timeLabel = document.createElement("th");
-        timeLabel.textContent = "d / f";
+        timeLabel.textContent = "d/f";
         timeRow.append(timeLabel);
         for (let i = 0; i < n; i++) {
           const td = timeRow.insertCell();
@@ -4183,61 +5760,279 @@ function javaLesson(rows, statements) {
       panel.append(stateCard);
     }
 
-    // Adjacency List card (shown in list mode AND alongside traversals!)
-    const isListMode = settings.mode === "list";
-    const listTitle = isListMode
-      ? (settings.graph.weighted ? "Weighted List (GraphNode + Edge)" : "Unweighted List (AdjNode[])")
-      : "Adjacency List";
-    const listCard = makeSideCard(listTitle, n + " vertices · head = O(1) prepend");
-    const listWrap = document.createElement("div");
-    listWrap.className = "side-list";
-    let totalListNodes = 0;
-    frame.adjacency.forEach((edges, i) => {
-      totalListNodes += edges.length;
-      const row = document.createElement("div");
-      row.className = "side-list-row" + (i === frame.current ? " active" : "");
-      const prefix = document.createElement("span");
-      prefix.textContent = (isListMode && settings.graph.weighted)
-        ? "v" + i + " (vis=F) → "
-        : (isListMode ? "adj[" + i + "] → " : i + " → ");
-      row.append(prefix);
-      edges.forEach((edge, eIdx) => {
-        const pill = document.createElement("span");
-        const isNewHead = isListMode && i === frame.newHeadVertex && eIdx === 0;
-        const isTarget = !isListMode && i === frame.current && edge.to === frame.target;
-        pill.className = "edge-pill" + (isNewHead ? " new-head" : isTarget ? " target" : "");
-        pill.textContent = settings.graph.weighted
-          ? "<" + i + "," + edge.to + ",w=" + edge.weight + ">"
-          : String(edge.to);
-        row.append(pill);
-        const arrow = document.createElement("span");
-        arrow.textContent = " → ";
-        row.append(arrow);
-      });
-      const tail = document.createElement("span");
-      tail.textContent = "null";
-      row.append(tail);
-      listWrap.append(row);
-    });
-    listCard.append(listWrap);
-    panel.append(listCard);
+    // 4. Lab Problem Tracker Card
+    if (frame.labState) {
+      const ls = frame.labState;
+      if (ls.kind === "lab1") {
+        const lc = makeSideCard("Edge Count Tracker", graph.directed ? "Directed" : "Undirected");
+        const mw = document.createElement("div");
+        mw.className = "side-metrics";
+        const chip = (k, v) => {
+          const s = document.createElement("span");
+          s.className = "side-metric";
+          s.innerHTML = k + ": <strong>" + v + "</strong>";
+          mw.append(s);
+        };
+        chip("offDiag", ls.offDiag);
+        chip("selfLoops", ls.selfLoops);
+        chip("Total Edges", ls.formula || ls.total);
+        lc.append(mw);
+        panel.append(lc);
+      } else if (ls.kind === "lab3") {
+        const lc = makeSideCard("Max " + ls.metric + " (" + ls.rep + ")", ls.bestVertex >= 0 ? "Best: " + graphVertexLabel(ls.bestVertex, graph) + " (" + ls.maxVal + ")" : "Scanning...");
+        const tb = document.createElement("table");
+        const hr = tb.insertRow();
+        const h0 = document.createElement("th"); h0.textContent = "V"; hr.append(h0);
+        for (let i = 0; i < n; i++) { const th = document.createElement("th"); th.textContent = graphVertexLabel(i, graph); hr.append(th); }
+        const dr = tb.insertRow();
+        const d0 = document.createElement("th"); d0.textContent = "Val"; dr.append(d0);
+        for (let i = 0; i < n; i++) {
+          const td = dr.insertCell();
+          td.textContent = ls.scores[i] ?? "—";
+          if (i === ls.bestVertex) td.className = "visited-true";
+          if (i === frame.activeRow) td.className = "cell-current";
+        }
+        lc.append(tb);
+        panel.append(lc);
+      } else if (ls.kind === "lab4") {
+        const lc = makeSideCard("Incoming Weight Sum Array: inSum[]", ls.bestVertex !== null ? "Best: " + graphVertexLabel(ls.bestVertex, graph) + " (" + ls.inSum[ls.bestVertex] + ")" : "O(V + E) single pass");
+        const tb = document.createElement("table");
+        const hr = tb.insertRow();
+        const h0 = document.createElement("th"); h0.textContent = "V"; hr.append(h0);
+        for (let i = 0; i < n; i++) { const th = document.createElement("th"); th.textContent = graphVertexLabel(i, graph); hr.append(th); }
+        const dr = tb.insertRow();
+        const d0 = document.createElement("th"); d0.textContent = "inSum"; dr.append(d0);
+        for (let i = 0; i < n; i++) {
+          const td = dr.insertCell();
+          td.textContent = ls.inSum[i];
+          if (i === frame.target) td.className = "cell-target";
+          else if (i === ls.bestVertex) td.className = "visited-true";
+        }
+        lc.append(tb);
+        panel.append(lc);
+      }
+    }
 
-    if (isListMode) {
-      const mCard = makeSideCard("List Metrics", "O(V + E) space");
-      const mWrap = document.createElement("div");
-      mWrap.className = "side-metrics";
-      const addMetric = (lbl, val) => {
-        const s = document.createElement("span");
-        s.className = "side-metric";
-        s.innerHTML = lbl + ": <strong>" + val + "</strong>";
-        mWrap.append(s);
-      };
-      addMetric("Vertices (V)", n);
-      addMetric("Edges (E)", frame.edgesAdded + " / " + settings.graph.edges.length);
-      addMetric("List nodes", totalListNodes);
-      addMetric("Insert", "O(1) prepend");
-      mCard.append(mWrap);
-      panel.append(mCard);
+    // 5. Segmented Representation Tabs (Matrix | Adj List | Incidence)
+    const tabBar = document.createElement("div");
+    tabBar.className = "rep-tabs";
+    tabBar.setAttribute("role", "tablist");
+    [["matrix", "Matrix"], ["list", "Adj List"], ["incidence", "Incidence"]].forEach(([id, lbl]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rep-tab" + (graphRepTab === id ? " active" : "");
+      btn.textContent = lbl;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(graphRepTab === id));
+      btn.addEventListener("click", () => {
+        graphRepTab = id;
+        renderGraphSidePanel(frame);
+      });
+      tabBar.append(btn);
+    });
+    panel.append(tabBar);
+
+    const effectiveMatrix = (settings.mode === "matrix" || settings.mode === "lab2Convert")
+      ? (frame.matrix || Array.from({ length: n }, () => Array(n).fill(null)))
+      : (frame.matrix || Array.from({ length: n }, () => Array(n).fill(null)));
+
+    if (graphRepTab === "matrix") {
+      // Check symmetry & self-loops
+      let isSym = true, hasLoop = false, hasZeroWeightEdge = false, nonZero = 0;
+      for (let i = 0; i < n; i++) {
+        if (effectiveMatrix[i][i] !== null) hasLoop = true;
+        for (let j = 0; j < n; j++) {
+          const val = effectiveMatrix[i][j];
+          if (val !== null) {
+            nonZero++;
+            if (val === 0) hasZeroWeightEdge = true;
+          }
+          if (val !== effectiveMatrix[j][i]) isSym = false;
+        }
+      }
+      const card = makeSideCard("Adjacency Matrix", "");
+      const badges = document.createElement("span");
+      badges.className = "side-card-badges";
+      const symB = document.createElement("span");
+      symB.className = isSym ? "sym-badge" : "asym-badge";
+      symB.textContent = isSym ? "Symmetric (A[i][j] = A[j][i])" : "Asymmetric (A[i][j] ≠ A[j][i])";
+      symB.title = isSym
+        ? "Mirror image across the diagonal: matrix[i][j] == matrix[j][i] for all vertices (always true for undirected graphs)."
+        : "Directed edges do not mirror across the diagonal (e.g., an edge i → j exists without an equal j → i edge).";
+      badges.append(symB);
+      if (hasLoop) {
+        const lb = document.createElement("span");
+        lb.className = "asym-badge";
+        lb.textContent = "Self-loop on diag";
+        badges.append(lb);
+      }
+      const sBtn = document.createElement("button");
+      sBtn.type = "button";
+      sBtn.className = "sentinel-btn";
+      sBtn.textContent = "No-edge: " + (graphZeroSentinel === "0" ? "0" : "null / ∞");
+      sBtn.addEventListener("click", () => {
+        graphZeroSentinel = graphZeroSentinel === "0" ? "null" : "0";
+        renderGraphSidePanel(frame);
+      });
+      badges.append(sBtn);
+      card.querySelector(".side-card-title").append(badges);
+
+      if (graph.hasVertexWeights) {
+        const nwWrap = document.createElement("div");
+        nwWrap.className = "node-weight-strip";
+        const nt = document.createElement("table");
+        const nh = nt.insertRow();
+        const nk = document.createElement("th"); nk.textContent = "nodeW"; nh.append(nk);
+        for (let i = 0; i < n; i++) {
+          const th = document.createElement("th");
+          th.textContent = graphVertexLabel(i, graph);
+          nh.append(th);
+        }
+        const nv = nt.insertRow();
+        const nvk = document.createElement("th"); nvk.textContent = "val"; nv.append(nvk);
+        for (let i = 0; i < n; i++) {
+          const td = nv.insertCell();
+          td.textContent = graph.vertexWeights[i];
+        }
+        nwWrap.append(nt);
+        card.append(nwWrap);
+      }
+
+      if (hasZeroWeightEdge && graphZeroSentinel === "0") {
+        const wb = document.createElement("div");
+        wb.className = "alert-banner alert-warn";
+        wb.style.marginBottom = "6px";
+        wb.textContent = "Valid weight-0 edge collides with sentinel 0! Switch to null / ∞.";
+        card.append(wb);
+      }
+
+      const table = document.createElement("table");
+      const head = table.insertRow();
+      const corner = document.createElement("th");
+      corner.textContent = "r\\c";
+      head.append(corner);
+      for (let j = 0; j < n; j++) {
+        const th = document.createElement("th");
+        th.textContent = graphVertexLabel(j, graph);
+        if (j === graphHoveredVertex) th.className = "th-hover-col";
+        else if (j === frame.activeCol) th.className = "th-active";
+        head.append(th);
+      }
+      for (let i = 0; i < n; i++) {
+        const row = table.insertRow();
+        const th = document.createElement("th");
+        th.textContent = graphVertexLabel(i, graph);
+        if (i === graphHoveredVertex) th.className = "th-hover-row";
+        else if (i === frame.activeRow) th.className = "th-active";
+        row.append(th);
+        for (let j = 0; j < n; j++) {
+          const td = row.insertCell();
+          const val = effectiveMatrix[i][j];
+          const hasEdge = val !== null;
+          td.textContent = hasEdge ? String(val) : (graphZeroSentinel === "0" ? "0" : "∞");
+          if (i === frame.activeRow && j === frame.activeCol && frame.scanType === "diag") td.className = "cell-diag-scan";
+          else if (i === frame.activeRow && j === frame.activeCol && frame.scanType === "offDiag") td.className = "cell-offdiag-scan";
+          else if (i === frame.activeRow && j === frame.activeCol) td.className = frame.isMirror ? "cell-target" : "cell-current";
+          else if (hasEdge && i === j) td.className = "diag-loop";
+          else if (hasEdge && val === 0 && graphZeroSentinel === "0") td.className = "cell-zero-warn";
+          else if (i === graphHoveredVertex) td.className = "cell-hover-row";
+          else if (j === graphHoveredVertex) td.className = "cell-hover-col";
+          else if (hasEdge) td.className = "visited-true";
+          else if (i === j) td.className = "diag-cell";
+        }
+      }
+      card.append(table);
+      const foot = document.createElement("div");
+      foot.className = "side-metrics";
+      foot.style.marginTop = "6px";
+      foot.innerHTML = `<span class="side-metric">Non-null: <strong>${nonZero}</strong></span><span class="side-metric">Handshaking: <strong>${graph.directed ? "|E| = " + E : "2|E| ≈ " + (2 * E)}</strong></span>`;
+      card.append(foot);
+      panel.append(card);
+    } else if (graphRepTab === "incidence") {
+      const incRows = frame.incidence || [];
+      const card = makeSideCard("Incidence Matrix (§7.3.3)", incRows.length + " × " + n);
+      if (!incRows.length) {
+        const p = document.createElement("p");
+        p.className = "hint";
+        p.style.marginTop = "0";
+        p.textContent = "Edges will appear row by row.";
+        card.append(p);
+      } else {
+        const table = document.createElement("table");
+        const head = table.insertRow();
+        const corner = document.createElement("th");
+        corner.textContent = "e\\v";
+        head.append(corner);
+        for (let v = 0; v < n; v++) {
+          const th = document.createElement("th");
+          th.textContent = graphVertexLabel(v, graph);
+          if (v === frame.activeIncCol || v === graphHoveredVertex) th.className = "th-active";
+          head.append(th);
+        }
+        incRows.forEach(rowObj => {
+          const row = table.insertRow();
+          const th = document.createElement("th");
+          th.textContent = "e" + rowObj.edgeIdx;
+          if (rowObj.edgeIdx === frame.activeIncRow) th.className = "th-active";
+          row.append(th);
+          rowObj.cols.forEach((val, v) => {
+            const td = row.insertCell();
+            td.textContent = val;
+            if (rowObj.edgeIdx === frame.activeIncRow && v === frame.activeIncCol) td.className = "cell-current";
+            else if (rowObj.edgeIdx === frame.activeIncRow && val !== 0) td.className = "cell-target";
+            else if (val !== 0) td.className = "visited-true";
+          });
+        });
+        card.append(table);
+      }
+      panel.append(card);
+    } else {
+      const listTitle = graph.weighted ? "Weighted List (GraphNode + Edge)" : "Unweighted List (AdjNode[])";
+      const listCard = makeSideCard(listTitle, "O(1) head prepend");
+      if (frame.prependFormula) {
+        const pf = document.createElement("div");
+        pf.className = "prepend-formula";
+        pf.textContent = "Prepend: " + frame.prependFormula;
+        listCard.append(pf);
+      }
+      const listWrap = document.createElement("div");
+      listWrap.className = "side-list";
+      frame.adjacency.forEach((edges, i) => {
+        const row = document.createElement("div");
+        row.className = "side-list-row" + (i === frame.current ? " active" : "") + (i === graphHoveredVertex ? " hover-row" : "");
+        const gbox = document.createElement("span");
+        const isVis = Boolean(frame.visitedArr?.[i]);
+        gbox.className = "gnode-box" + (isVis ? " is-vis" : "");
+        const lbl = graph.showLabels ? `${graph.labels[i]}(${i})` : `v${i}`;
+        const wPart = graph.hasVertexWeights ? ` w=${graph.vertexWeights[i]}` : "";
+        const travPart = ["bfs", "dfs", "stack"].includes(settings.mode)
+          ? ` ${isVis ? "T" : "F"} p=${frame.parentArr[i] === null ? "N" : frame.parentArr[i]}` : "";
+        gbox.textContent = lbl + wPart + travPart;
+        row.append(gbox);
+        const arrow0 = document.createElement("span");
+        arrow0.textContent = " → ";
+        row.append(arrow0);
+        edges.forEach((edge, eIdx) => {
+          const pill = document.createElement("span");
+          const isNewHead = (settings.mode === "list" || settings.mode === "lab2Convert") && i === frame.newHeadVertex && eIdx === 0;
+          const isTarget = !["list", "lab2Convert"].includes(settings.mode) && i === frame.current && edge.to === frame.target;
+          pill.className = "edge-pill" + (isNewHead ? " new-head" : isTarget ? " target" : "");
+          pill.textContent = graph.weighted
+            ? `<${i},${edge.to},w=${edge.weight}>`
+            : graphVertexLabel(edge.to, graph);
+          row.append(pill);
+          const arrow = document.createElement("span");
+          arrow.textContent = " → ";
+          row.append(arrow);
+        });
+        const tail = document.createElement("span");
+        tail.className = "null-head";
+        tail.textContent = "null";
+        row.append(tail);
+        listWrap.append(row);
+      });
+      listCard.append(listWrap);
+      panel.append(listCard);
     }
   }
   function data(frame) {
@@ -4274,6 +6069,7 @@ function javaLesson(rows, statements) {
   function render() {
     const frame = trace?.frames[step];
     const finished = Boolean(frame && step === trace.frames.length - 1);
+    $("algo-reset").disabled = !frame || !step;
     $("algo-prev").disabled = !frame || !step;
     $("algo-next").disabled = !frame || finished;
     $("algo-play").disabled = !frame || trace.frames.length === 1;
@@ -4288,13 +6084,15 @@ function javaLesson(rows, statements) {
       $("heap-output-panel").hidden = true;
       $("heap-io-box").hidden = true;
       $("algo-side-panel").hidden = true;
+      $("graph-code-tabs").hidden = true;
       $("algo-message").textContent = "Set a valid input to start the trace.";
       return;
     }
     $("algo-timeline").value = step;
     $("algo-progress").textContent = (step + 1) + " / " + trace.frames.length;
-    const active = codeRows.get(frame.line);
-    codeRows.forEach(({ row }, id) => row.classList.toggle("active", id === frame.line));
+    const isRefTab = topic === "graph" && graphCodeTab !== "active";
+    const active = isRefTab ? null : codeRows.get(frame.line);
+    if (!isRefTab) codeRows.forEach(({ row }, id) => row.classList.toggle("active", id === frame.line));
     if (active) {
       $("algo-message").textContent = "Line " + active.number + " · " + frame.message;
       $("algo-current-code").textContent = active.line.trim();
@@ -4303,7 +6101,7 @@ function javaLesson(rows, statements) {
       if (bounds.top < area.top || bounds.bottom > area.bottom) code.scrollTop += bounds.top - area.top - 40;
     } else {
       $("algo-message").textContent = frame.message;
-      $("algo-current-code").textContent = "";
+      $("algo-current-code").textContent = isRefTab ? "Viewing reference tab: " + graphCodeTab + ".java (switch to Active Trace for line highlighting)." : "";
     }
     if (topic === "heap") heapDiagram(svg, frame);
     else graphDiagram(svg, frame);
@@ -4312,14 +6110,14 @@ function javaLesson(rows, statements) {
     renderHeapIoBox(frame);
     renderGraphSidePanel(frame);
     data(frame);
-    const pending = topic === "graph" && frame.pending && !["list", "matrix", "incidence"].includes(settings.mode)
+    const pending = topic === "graph" && frame.pending && ["bfs", "dfs", "stack"].includes(settings.mode)
       ? (settings.mode === "bfs" ? "Queue · front to rear" : settings.mode === "dfs" ? "Call stack · bottom to top" : "Stack · bottom to top")
-        + "  [" + frame.pending.join(", ") + "]"
+        + "  [" + frame.pending.map(v => graphVertexLabel(v, settings.graph)).join(", ") + "]"
       : topic === "heap" && settings.mode !== "outplace" && settings.mode !== "pq" && frame.output.length
         ? "Output  [" + frame.output.map(value => value ?? "—").join(", ") + "]" : "";
     $("algo-pending").textContent = pending;
     $("algo-result").textContent = finished ? "Result · " + trace.result
-      : topic === "graph" && frame.output.length ? "Traversal · " + frame.output.join(" → ") : "";
+      : topic === "graph" && frame.output.length ? "Traversal · " + frame.output.map(v => graphVertexLabel(v, settings.graph)).join(" → ") : "";
   }
   function changeStep(next) {
     pause();
@@ -4342,8 +6140,21 @@ function javaLesson(rows, statements) {
     $("algo-chapter").textContent = "Data Structures · Chapter " + (heap ? 6 : 7);
     for (const id of ["heap-fields", "heap-notes", "heap-notes-link"]) $(id).hidden = !heap;
     for (const id of ["graph-fields", "graph-notes", "graph-notes-link"]) $(id).hidden = heap;
-    const modesMap = heap ? heapModesFor($("heap-kind").value === "max") : graphModes;
-    mode.replaceChildren(...Object.entries(modesMap).map(([value, [label]]) => new Option(label, value)));
+    if (heap) {
+      $("graph-canvas-bar").hidden = true;
+      $("graph-inspect-bar").hidden = true;
+      $("graph-code-tabs").hidden = true;
+      const modesMap = heapModesFor($("heap-kind").value === "max");
+      mode.replaceChildren(...Object.entries(modesMap).map(([value, [label]]) => new Option(label, value)));
+    } else {
+      graphCodeTab = "active";
+      mode.replaceChildren(...graphModeGroups.map(group => {
+        const og = document.createElement("optgroup");
+        og.label = group.label;
+        group.modes.forEach(m => og.append(new Option(graphModes[m][0], m)));
+        return og;
+      }));
+    }
     example();
   }
   $("algo-form").addEventListener("submit", event => { event.preventDefault(); start(); });
@@ -4359,7 +6170,15 @@ function javaLesson(rows, statements) {
         return;
       }
     } else {
+      graphCodeTab = "active";
       syncGraphInputsVisibility();
+      syncGraphRepTabForMode(mode.value);
+      if (mode.value === "bfs" || mode.value === "dfs" || mode.value === "stack") {
+        $("graph-preset").value = mode.value === "bfs" ? "ch7bfs" : "ch7dfs";
+        applyGraphPreset($("graph-preset").value);
+      } else if (mode.value === "lab3Max") {
+        $("graph-lab3-metric").value = $("graph-weight").value === "unweighted" ? "degree" : "weightSum";
+      }
     }
     start();
   });
@@ -4378,7 +6197,8 @@ function javaLesson(rows, statements) {
   });
   $("graph-weight").addEventListener("change", () => {
     if (topic !== "graph") return;
-    const weighted = $("graph-weight").value === "weighted";
+    const wm = $("graph-weight").value;
+    const weighted = wm !== "unweighted";
     const parts = $("graph-input").value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
     const updated = parts.map((part, idx) => {
       const tokens = part.split(/\s+/);
@@ -4388,6 +6208,7 @@ function javaLesson(rows, statements) {
         : tokens.slice(0, 2).join(" ");
     });
     $("graph-input").value = updated.join(", ");
+    syncGraphInputsVisibility();
     start();
   });
   $("graph-direction").addEventListener("change", () => {
@@ -4410,6 +6231,79 @@ function javaLesson(rows, statements) {
     }
     start();
   });
+  $("graph-show-labels").addEventListener("change", () => { if (topic === "graph") start(true); });
+  $("graph-vweights").addEventListener("change", () => { if (topic === "graph") start(true); });
+  $("graph-trav-rep").addEventListener("change", () => {
+    if (topic !== "graph") return;
+    syncGraphRepTabForMode(mode.value);
+    start(true);
+  });
+  $("graph-lab3-metric").addEventListener("change", () => { if (topic === "graph") start(true); });
+  $("graph-outer-loop").addEventListener("change", () => { if (topic === "graph") start(false); });
+  $("graph-auto-reset").addEventListener("change", () => {
+    if (topic !== "graph") return;
+    if ($("graph-auto-reset").checked) {
+      graphPersistedVisited = null;
+      graphPersistedKey = "";
+    }
+    syncGraphInputsVisibility();
+    start(true);
+  });
+  $("graph-reset-visited-btn").addEventListener("click", () => {
+    graphPersistedVisited = null;
+    graphPersistedKey = "";
+    start(true);
+  });
+  $("graph-break-visited").addEventListener("change", () => {
+    if (topic !== "graph") return;
+    start(false);
+  });
+  document.querySelectorAll("[data-gtool]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      graphTool = btn.dataset.gtool;
+      graphEdgeSrc = null;
+      document.querySelectorAll("[data-gtool]").forEach(b => {
+        const active = b.dataset.gtool === graphTool;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      syncGraphInputsVisibility();
+      if (topic === "graph") render();
+    });
+  });
+  $("graph-layout-reset").addEventListener("click", () => {
+    if (topic !== "graph") return;
+    const preset = graphPresets[$("graph-preset").value];
+    const count = Number($("graph-count").value);
+    graphPositions = (preset && preset.positions && preset.positions.length === count)
+      ? preset.positions.map(([x, y]) => [x, y])
+      : defaultCircularPositions(count);
+    start(true);
+  });
+  $("graph-clear-select").addEventListener("click", () => {
+    graphSelectedA = null;
+    graphSelectedB = null;
+    graphEdgeSrc = null;
+    render();
+  });
+  $("algo-svg").addEventListener("click", ev => {
+    if (topic !== "graph" || graphTool !== "addVertex" || !settings?.graph) return;
+    const count = settings.graph.count;
+    if (count >= 16) {
+      $("algo-error").textContent = "Maximum 16 vertices on the canvas.";
+      $("algo-error").hidden = false;
+      return;
+    }
+    const [nx, ny] = svgClientPoint($("algo-svg"), ev.clientX, ev.clientY);
+    graphPositions = [...settings.graph.positions, [nx, ny]];
+    $("graph-count").value = String(count + 1);
+    if (settings.graph.hasVertexWeights) {
+      const vw = [...settings.graph.vertexWeights, 1];
+      $("graph-vweights").value = vw.join(", ");
+    }
+    start();
+  });
+  $("algo-reset").addEventListener("click", () => changeStep(0));
   $("algo-prev").addEventListener("click", () => changeStep(step - 1));
   $("algo-next").addEventListener("click", () => changeStep(step + 1));
   $("algo-timeline").addEventListener("input", event => changeStep(Number(event.target.value)));
@@ -4428,7 +6322,7 @@ function javaLesson(rows, statements) {
   });
   function source() {
     return topic === "heap" ? heapProgram(settings.mode, settings.input, settings.key, trace.rows, settings.max, { index: settings.index, tasks: settings.tasks })
-      : graphProgram(settings.mode, settings.graph, trace.rows);
+      : graphProgram(settings.mode, settings.graph, trace.rows, settings.opts, graphCodeTab);
   }
   $("algo-copy").addEventListener("click", async () => {
     const button = $("algo-copy");
@@ -4444,7 +6338,7 @@ function javaLesson(rows, statements) {
     const url = URL.createObjectURL(new Blob([source()], { type: "text/plain" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "Main.java";
+    link.download = topic === "graph" && graphCodeTab !== "active" ? graphCodeTab + ".java" : "Main.java";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
